@@ -16,7 +16,7 @@ I am a research and data analyst with 7+ years of experience in policy research,
 | [Conflicts in Nigeria](#conflicts-in-nigeria) | Where and when is conflict in Nigeria rising, and who is affected? | Power BI, DAX |
 | [COVID-19 Data Exploration](#covid-19-data-exploration) | How did COVID-19 cases, deaths and vaccinations differ across countries and Africa? | SQL Server, Power BI |
 | [Road Accidents Analysis](#road-accidents-analysis) | Under what conditions and where do road casualties concentrate? | Power BI, DAX |
-| [SGH Hotel Analytics](#sgh-hotel-analytics) | Which booking channels and customer types drive revenue and cancellations? | Power BI, DAX |
+| [Splendor Hotel Group Analytics](#splendor-hotel-group-sgh-analytics) | Which booking channels, customer types and markets drive revenue and cancellations? | Power BI, DAX |
 
 ---
 
@@ -96,28 +96,32 @@ I am a research and data analyst with 7+ years of experience in policy research,
 
 ---
 
-## SGH Hotel Analytics
+## Splendor Hotel Group (SGH) Analytics
 
 **File:** `SGH Hotel.pbix`
 **Data:** Hotel booking dataset for a city hotel and a resort hotel (119,390 bookings, July 2015 – August 2017)
 
-**Question:** Which booking channels and customer types drive revenue, and where are cancellations costing the most?
+**Question:** Which booking channels, customer types and markets drive revenue, and where are cancellations costing the most?
 
-<!-- screenshot coming soon: ![SGH Hotel – Dashboard](images/sgh-hotel.png) -->
+![Splendor Hotel Group – Revenue](images/sgh-hotel.png)
+
+![Splendor Hotel Group – Bookings and Cancellations](images/sgh-bookings.png)
 
 **What I built**
-- Revenue, revenue lost to cancellations, cancellation rate and length-of-stay measures.
-- Comparison of Direct, Corporate, Online and Offline channels and of customer types.
-- Time-intelligence DAX measures for year-over-year and month-over-month growth.
+- A four-page report: Revenue, Booking and Cancellation, and two operations pages comparing Direct v Corporate and Online v Offline channels.
+- Measures for revenue earned, revenue lost to cancellations, potential revenue, cancellation rate and average length of stay.
+- Time-intelligence DAX measures for year-to-date revenue and for month-over-month and year-over-year growth rates.
+
+**Data note:** Each booking's value sits in one column only. Completed stays and cancelled bookings with a non-refundable deposit count as revenue; other cancellations count as revenue lost. Revenue earned plus revenue lost gives potential revenue.
 
 **Findings**
 - 44,224 of 119,390 bookings were cancelled, a 37% cancellation rate.
-- The hotels earned 29.6M in revenue and lost a further 13.1M to cancellations.
+- The hotels earned 29.6M (26.0M from completed stays and 3.6M from kept non-refundable deposits) and lost a further 13.1M to cancellations, out of a potential 42.7M.
 - Online travel agents brought in the most revenue (17.3M, 58% of the total), but also had the highest cancellation rate (43%) and the largest losses (10.8M).
 - Transient customers accounted for the largest revenue loss from cancellations (11.5M).
+- Guests from Portugal generated 31% of revenue, and the top ten countries together generated 83%.
 
 **Why it matters:** Knowing which channel and customer type drive cancellations shows where a deposit or cancellation policy would protect the most revenue.
-
 ---
 
 ## Tools
@@ -152,5 +156,6 @@ PortfolioProjects/
     ├── conflicts-trends.png
     ├── covid-global.png
     ├── road-accidents.png
-    └── sgh-hotel.png
+    ├── sgh-hotel.png
+    └── sgh-bookings.png
 ```
