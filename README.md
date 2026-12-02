@@ -81,7 +81,7 @@ I am a research and data analyst with 7+ years of experience in policy research,
 
 **Question:** When, where and under what conditions do road casualties happen?
 
-<!-- screenshot coming soon: ![Road Accidents – Dashboard](images/road-accidents.png) -->
+![Road Accidents – Dashboard](images/road-accidents.png)
 
 **What I built**
 - KPI cards for total accidents and for fatal, serious and slight casualties, with year-on-year comparison.
