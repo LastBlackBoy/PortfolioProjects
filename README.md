@@ -57,11 +57,13 @@ I am a research and data analyst with 7+ years of experience in policy research,
 
 **Question:** How did COVID-19 cases, deaths and vaccinations differ across countries, with a focus on Africa?
 
-<!-- screenshot coming soon: ![COVID-19 – Global overview](images/covid-global.png) -->
+![COVID-19 – Global overview](images/covid-global.png)
+
+![COVID-19 – Africa overview](images/covid-africa.png)
 
 **What I built**
 - **SQL script:** a cleaned, country-level base view (removing aggregate rows such as "World" and fixing data types), a daily-trends view and a country-summary view, followed by analysis queries for case fatality rates, infection and death rates per capita, and rolling vaccination totals using window functions and a CTE. The script runs top to bottom and can be re-run safely.
-- **Power BI report:** global and Africa pages with filters by continent, country and period.
+- **Power BI report:** global and Africa pages with case, death and death-rate cards, maps, top-10 country rankings, weekly trends and monthly tables, filtered by continent, year and month. Duplicate rows from the source table are removed in Power Query, and cumulative totals respond to the date filters.
 
 **Findings**
 - The U.S. recorded 103M confirmed cases, about four times the U.K.'s 24.7M. Per person, though, the U.K. was higher: 37% of its population had a confirmed case, compared with 31% in the U.S. Deaths per 100,000 people were almost the same (339 in the U.K., 333 in the U.S.).
@@ -155,6 +157,7 @@ PortfolioProjects/
     ├── conflicts-executive-summary.png
     ├── conflicts-trends.png
     ├── covid-global.png
+    ├── covid-africa.png
     ├── road-accidents.png
     ├── sgh-hotel.png
     └── sgh-bookings.png
