@@ -1,394 +1,176 @@
-SELECT *
-FROM PortfolioProject..CovidDeaths
---WHERE continent is not NUll
-ORDER BY 3,4
+/* =====================================================================
+   COVID-19 Data Exploration (Jan 2020 – Aug 2023)
+   Author:   Eniayo Ibirogba
+   Database: SQL Server  (database: PortfolioProject)
+   Tables:   dbo.CovidDeaths, dbo.CovidVaccinations
+             (Our World in Data COVID-19 dataset, imported from CSV)
 
---SELECT *
---FROM PortfolioProject..CovidVaccinations 
---ORDER BY 3,4
+   Questions explored
+     1. How deadly was COVID-19 once contracted (case fatality rate)?
+     2. What share of each country's population was infected / died?
+     3. Which countries and continents were hit hardest, per capita?
+     4. How quickly did vaccination roll out, globally and in Africa?
 
---Data Selection
-SELECT location, date, total_cases, new_cases,total_deaths, population
-FROM PortfolioProject..covidDeaths
-WHERE continent is not NUll
-ORDER BY 1,2
+   How to run
+     Run the whole script top to bottom. "GO" separates batches, because
+     SQL Server requires each CREATE VIEW to be the first statement in
+     its batch. CREATE OR ALTER makes the script safe to re-run
+     (SQL Server 2016 SP1 or later).
 
---Global Numbers
-SELECT MAX(total_cases) AS TotalGlobalCases,
-       MAX(total_deaths) AS TotalGlobalDeaths,
-       MAX(CAST(total_deaths AS DECIMAL(18, 2))) / NULLIF(MAX(total_cases), 0) * 100 AS DeathPercentage
-FROM PortfolioProject..covidDeaths
---GROUP BY date
---ORDER BY 1,2;
+   Data notes
+     - In the imported data, "continent" is an EMPTY STRING (not NULL) on
+       aggregate rows such as 'World', 'Africa' and 'High income'.
+       Country-level queries therefore exclude both NULL and ''.
+     - Numeric columns were imported as text, so they are converted with
+       TRY_CAST; values that cannot be converted become NULL instead of
+       stopping the query.
+   ===================================================================== */
 
---Total cases vs Total Deaths
-
---Global
-Select location, date, total_cases,total_deaths, 
-(CONVERT(float, total_deaths) / NULLIF(CONVERT(float, total_cases), 0)) * 100 AS Deathpercentage
-from PortfolioProject..covidDeaths
-order by 1,2
-
-
---Africa
-Select location, date, total_cases,total_deaths, 
-(CONVERT(float, total_deaths) / NULLIF(CONVERT(float, total_cases), 0)) * 100 AS Deathpercentage
-from PortfolioProject..covidDeaths
-WHERE Continent like 'Africa'
-order by 1,2
-
---Nigeria
-Select location, date, total_cases,total_deaths, 
-(CONVERT(float, total_deaths) / NULLIF(CONVERT(float, total_cases), 0)) * 100 AS Deathpercentage
-from PortfolioProject..covidDeaths
-WHERE location like 'Nigeria'
-order by 1,2
+USE PortfolioProject;
+GO
 
 
---Total cases Vs Population
---Global
-SELECT Location, 
-       MAX(total_cases) AS TotalCases,
-       MAX(population) AS Population,  
-       (MAX(total_cases) * 100.0) / NULLIF(MAX(population), 0) AS PopulationPercentage
-FROM PortfolioProject..covidDeaths
-WHERE continent <> ''
-GROUP BY location
-ORDER BY location;
+/* ---------------------------------------------------------------------
+   STEP 1 - Clean, country-level base view
+   One place to filter out aggregate rows and fix data types, so every
+   later query uses the same definitions.
+   --------------------------------------------------------------------- */
+CREATE OR ALTER VIEW dbo.vw_CountryDaily AS
+SELECT
+    D.continent,
+    D.location,
+    CAST(D.date AS date)                         AS report_date,
+    TRY_CAST(D.population       AS float)        AS population,
+    TRY_CAST(D.total_cases      AS float)        AS total_cases,
+    TRY_CAST(D.new_cases        AS float)        AS new_cases,
+    TRY_CAST(D.total_deaths     AS float)        AS total_deaths,
+    TRY_CAST(V.new_vaccinations AS float)        AS new_vaccinations
+FROM dbo.CovidDeaths AS D
+LEFT JOIN dbo.CovidVaccinations AS V
+       ON  V.location = D.location
+       AND V.date     = D.date
+WHERE D.continent IS NOT NULL
+  AND D.continent <> '';      -- removes 'World', continent and income-group rows
+GO
 
 
+/* ---------------------------------------------------------------------
+   STEP 2 - Daily trend view (Q1 and Q4)
+   Case fatality rate and rolling vaccinations per country per day.
+   --------------------------------------------------------------------- */
+CREATE OR ALTER VIEW dbo.vw_CountryDailyTrends AS
+SELECT
+    continent,
+    location,
+    report_date,
+    population,
+    total_cases,
+    total_deaths,
+    -- Case fatality rate: deaths as a % of confirmed cases
+    total_deaths * 100.0 / NULLIF(total_cases, 0)            AS case_fatality_pct,
+    -- Cumulative share of the population with a confirmed case
+    total_cases  * 100.0 / NULLIF(population, 0)             AS cases_pct_of_population,
+    -- Running total of vaccine doses given in each country
+    SUM(new_vaccinations) OVER (
+        PARTITION BY location
+        ORDER BY report_date
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    )                                                        AS doses_given_rolling,
+    SUM(new_vaccinations) OVER (
+        PARTITION BY location
+        ORDER BY report_date
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) * 100.0 / NULLIF(population, 0)                        AS doses_per_100_people
+FROM dbo.vw_CountryDaily;
+GO
 
 
---Africa
-SELECT Location, 
-       MAX(total_cases) AS TotalCases,
-       MAX(population) AS Population,  
-       (MAX(total_cases) * 100.0) / NULLIF(MAX(population), 0) AS PopulationPercentage
-FROM PortfolioProject..covidDeaths
-WHERE continent like 'Africa'
-GROUP BY location
-ORDER BY location;
+/* ---------------------------------------------------------------------
+   STEP 3 - Country summary view (Q2 and Q3)
+   One row per country: final totals and per-capita rates.
+   total_cases and total_deaths are cumulative, so MAX = latest total.
+   --------------------------------------------------------------------- */
+CREATE OR ALTER VIEW dbo.vw_CountrySummary AS
+SELECT
+    continent,
+    location,
+    MAX(population)                                          AS population,
+    MAX(total_cases)                                         AS total_cases,
+    MAX(total_deaths)                                        AS total_deaths,
+    MAX(total_deaths) * 100.0 / NULLIF(MAX(total_cases), 0)  AS case_fatality_pct,
+    MAX(total_cases)  * 100.0 / NULLIF(MAX(population), 0)   AS cases_pct_of_population,
+    MAX(total_deaths) * 100000.0 / NULLIF(MAX(population), 0) AS deaths_per_100k
+FROM dbo.vw_CountryDaily
+GROUP BY continent, location;
+GO
 
 
+/* =====================================================================
+   ANALYSIS QUERIES
+   Each question is answered once. To focus on a region, change the
+   filter in the WHERE clause instead of copying the query.
+   ===================================================================== */
 
---Nigeria
---Daily figures
-Select location, date,population, total_cases, 
-(CONVERT(float, total_cases) / NULLIF(CONVERT(float, population), 0)) * 100 AS PopulationPercentage
-from PortfolioProject..covidDeaths
-WHERE location like 'Nigeria'
-order by 1,2
+-- Q1. Global headline figures (sum of countries, not the 'World' row)
+SELECT
+    SUM(total_cases)                                      AS global_cases,
+    SUM(total_deaths)                                     AS global_deaths,
+    SUM(total_deaths) * 100.0 / NULLIF(SUM(total_cases), 0) AS global_case_fatality_pct
+FROM dbo.vw_CountrySummary;
+GO
 
---Total figures
-SELECT Location, 
-       MAX(total_cases) AS TotalCases,
-       MAX(population) AS Population,  
-       (MAX(total_cases) * 100.0) / NULLIF(MAX(population), 0) AS PopulationPercentage
-FROM PortfolioProject..covidDeaths
-WHERE location like 'Nigeria'
-GROUP BY location;
+-- Q1b. Case fatality rate over time for one country
+--      (change 'Nigeria' to any country)
+SELECT location, report_date, total_cases, total_deaths, case_fatality_pct
+FROM dbo.vw_CountryDailyTrends
+WHERE location = 'Nigeria'
+ORDER BY report_date;
+GO
 
+-- Q2. Share of population infected, highest first
+--      (remove the WHERE line for all countries)
+SELECT location, population, total_cases, cases_pct_of_population
+FROM dbo.vw_CountrySummary
+WHERE continent = 'Africa'
+ORDER BY cases_pct_of_population DESC;
+GO
 
+-- Q3a. Deaths per 100,000 people: fairer than raw totals when comparing
+--      countries of very different sizes
+SELECT TOP (20) continent, location, population, total_deaths, deaths_per_100k
+FROM dbo.vw_CountrySummary
+ORDER BY deaths_per_100k DESC;
+GO
 
---Total deaths Vs Population
---Global
-SELECT Location, 
-       MAX(total_deaths) AS TotalDeaths,
-       MAX(population) AS Population,  
-       (MAX(total_deaths) * 100.0) / NULLIF(MAX(population), 0) AS PopulationPercentage
-FROM PortfolioProject..covidDeaths
-WHERE continent <> ''
-GROUP BY location
-ORDER BY PopulationPercentage DESC;
-
-
-
-
---Africa
-SELECT Location, 
-        MAX(total_deaths) AS TotalDeaths,
-       MAX(population) AS Population,  
-       (MAX(total_deaths) * 100.0) / NULLIF(MAX(population), 0) AS PopulationPercentage
-FROM PortfolioProject..covidDeaths
-WHERE continent like 'Africa'
-GROUP BY location
-ORDER BY PopulationPercentage DESC;
-
-
-
---Nigeria
---Daily figures
-Select location, date,population, total_deaths, 
-(CONVERT(float, total_deaths) / NULLIF(CONVERT(float, population), 0)) * 100 AS PopulationPercentage
-from PortfolioProject..covidDeaths
-WHERE location like 'Nigeria'
-order by 1,2
-
---Total figures
-SELECT Location, 
-       MAX(total_deaths) AS TotalDeaths,
-       MAX(population) AS Population,  
-       (MAX(total_deaths) * 100.0) / NULLIF(MAX(population), 0) AS PopulationPercentage
-FROM PortfolioProject..covidDeaths
-WHERE location like 'Nigeria'
-GROUP BY location;
-
-
-
---Countries with High infection rates vs Population
---Global
-Select location,population, MAX(total_cases) AS HighesInfectionCount, 
-MAX(CONVERT(float, total_cases) / NULLIF(CONVERT(float, population), 0)) * 100 AS PopulationPercentage
-from PortfolioProject..covidDeaths
-WHERE continent is not NUll
-GROUP BY location, population
-order by 4 desc
-
---Africa
-Select location,population, MAX(total_cases) AS HighesInfectionCount, 
-MAX(CONVERT(float, total_cases) / NULLIF(CONVERT(float, population), 0)) * 100 AS PopulationPercentage
-from PortfolioProject..covidDeaths
-WHERE continent LIKE'Africa'
-GROUP BY location, population
-order by 4 desc
-
-
---Continent with the highest deaths
-Select continent, MAX(total_deaths) AS HighestDeathCount 
-from PortfolioProject..covidDeaths
-WHERE continent <> ''  -- Filter out rows where continent is an empty string
+-- Q3b. Continents ranked by total deaths (sum of their countries)
+SELECT
+    continent,
+    SUM(total_deaths)                                        AS total_deaths,
+    SUM(total_deaths) * 100000.0 / NULLIF(SUM(population), 0) AS deaths_per_100k
+FROM dbo.vw_CountrySummary
 GROUP BY continent
-order by 2 desc
+ORDER BY total_deaths DESC;
+GO
 
+-- Q3c. Example comparison: raw totals vs per-capita (US vs UK)
+SELECT location, population, total_cases, cases_pct_of_population, deaths_per_100k
+FROM dbo.vw_CountrySummary
+WHERE location IN ('United States', 'United Kingdom');
+GO
 
---Countries with the highest death per population
-Select location, MAX(population) AS Population, MAX(total_deaths) AS HighestDeathCount, 
-MAX(CONVERT(float,total_deaths) / NULLIF(CONVERT(float, population), 0)) * 100 AS PopulationPercentage
-from PortfolioProject..covidDeaths
-WHERE continent <> ''  -- Filter out rows where continent is an empty stringGROUP BY location
-GROUP BY location
-order by 4 desc
-
-
-
---Total population vs Vaccinations
---Global
-SELECT D.continent, D.location, D.date, D.population, V.new_vaccinations,
-SUM(V.new_vaccinations) OVER (Partition by D.location ORDER BY D.location, D.date) PeopleVaccinatedRolling 
-FROM PortfolioProject..CovidDeaths D
-JOIN PortfolioProject..CovidVaccinations V 
-	ON D.location = V.Location
-	AND D.date = V.date
-WHERE D.continent <> ''  -- Filter out rows where continent is an empty string
-ORDER BY 2, 3;
-
---Africa
-SELECT D.continent, D.location, D.date, D.population, V.new_vaccinations,
-SUM(V.new_vaccinations) OVER (Partition by D.location ORDER BY D.location, D.date) PeopleVaccinatedRolling 
-FROM PortfolioProject..CovidDeaths D
-JOIN PortfolioProject..CovidVaccinations V 
-	ON D.location = V.Location
-	AND D.date = V.date
-WHERE D.continent LIKE 'Africa'  -- Filter out rows where continent is an empty string
---ORDER BY 2, 3;
-
---Using CTE to show the vacinnation percentage in Africa
-
-WITH VaccinatedPopulation (continent, location, date, population, new_vaccinations, PeopleVaccinatedRolling)
-AS
-(
-    SELECT D.continent, D.location, D.date, D.population, V.new_vaccinations,
-    SUM(V.new_vaccinations) OVER (PARTITION BY D.location ORDER BY D.location, D.date) AS PeopleVaccinatedRolling 
-    FROM PortfolioProject..CovidDeaths D
-    JOIN PortfolioProject..CovidVaccinations V 
-        ON D.location = V.Location
-        AND D.date = V.date
-   WHERE D.continent LIKE 'Africa'  -- Filter out rows where continent is an empty string
-    --ORDER BY D.location, D.date;  -- Optionally, order the data within the CTE
+-- Q4. Vaccination roll-out in Africa: latest doses per 100 people
+--     Note: counts doses, not people, so values above 100 are possible.
+WITH Latest AS (
+    SELECT
+        location,
+        doses_per_100_people,
+        ROW_NUMBER() OVER (PARTITION BY location ORDER BY report_date DESC) AS rn
+    FROM dbo.vw_CountryDailyTrends
+    WHERE continent = 'Africa'
+      AND doses_given_rolling IS NOT NULL
 )
-SELECT *,
-       CAST(PeopleVaccinatedRolling AS FLOAT) / CAST(population AS FLOAT) * 100 AS VaccinationPercentage
-FROM VaccinatedPopulation;
-
-
-
-
-
-
---Data Visualizations; using views
-
--- Drop the view if it exists
---IF OBJECT_ID('PercentPopulationVaccinated', 'V') IS NOT NULL
---    DROP VIEW PercentPopulationVaccinated; needed to drop the view 
-
--- Create the view
-CREATE VIEW PercentPopulationVaccinated AS
-SELECT D.continent, D.location, D.date, D.population, V.new_vaccinations,
-SUM(V.new_vaccinations) OVER (PARTITION BY D.location ORDER BY D.location, D.date) AS PeopleVaccinatedRolling 
-FROM PortfolioProject..CovidDeaths D
-JOIN PortfolioProject..CovidVaccinations V 
-    ON D.location = V.Location
-    AND D.date = V.date
-WHERE D.continent <> ''  -- Filter out rows where continent is an empty string
--- ORDER BY 2, 3;  -- Optionally, include ORDER BY if needed
-
-
-
--- Drop the view if it exists
---IF OBJECT_ID('PercentPopulationVaccinatedAfrica', 'V') IS NOT NULL
---    DROP VIEW PercentPopulationVaccinatedAfrica; needed to drop the view 
-
--- Create the view
-CREATE VIEW PercentPopulationVaccinatedAfrica AS
-SELECT D.continent, D.location, D.date, D.population, V.new_vaccinations,
-SUM(V.new_vaccinations) OVER (PARTITION BY D.location ORDER BY D.location, D.date) AS PeopleVaccinatedRolling 
-FROM PortfolioProject..CovidDeaths D
-JOIN PortfolioProject..CovidVaccinations V 
-    ON D.location = V.Location
-    AND D.date = V.date
- WHERE D.continent LIKE 'Africa'  -- Filter out rows where continent is an empty string
--- ORDER BY 2, 3;  -- Optionally, include ORDER BY if needed
-
-
---Create View
-
---Global
--- Drop the view if it exists
---IF OBJECT_ID('GlobalTotalCasesVSPop', 'V') IS NOT NULL
---    DROP VIEW GlobalTotalCasesVSPop; needed to drop the view 
-
-CREATE VIEW GlobalTotalCasesVSPop AS
-SELECT Location, 
-       MAX(total_cases) AS TotalCases,
-       MAX(population) AS Population,  
-       (MAX(total_cases) * 100.0) / NULLIF(MAX(population), 0) AS PopulationPercentage
-FROM PortfolioProject..covidDeaths
-WHERE continent <> ''
-GROUP BY location
---ORDER BY location;
-
---Africa
-CREATE VIEW AfricaTotalCasesVSPop AS
-SELECT Location, 
-       MAX(total_cases) AS TotalCases,
-       MAX(population) AS Population,  
-       (MAX(total_cases) * 100.0) / NULLIF(MAX(population), 0) AS PopulationPercentage
-FROM PortfolioProject..covidDeaths
-WHERE continent like 'Africa'
-GROUP BY location
---ORDER BY location;
-
---Nigeria
---Daily figures
-CREATE VIEW NigeriaTotalCasesVSPop AS
-Select location, date,population, total_cases, 
-(CONVERT(float, total_cases) / NULLIF(CONVERT(float, population), 0)) * 100 AS PopulationPercentage
-from PortfolioProject..covidDeaths
-WHERE location like 'Nigeria'
---order by 1,2
-
-
---Total deaths Vs Population
---Global
-CREATE VIEW GlobalTotalDeathsVSPop AS
-SELECT Location, 
-       MAX(total_deaths) AS TotalDeaths,
-       MAX(population) AS Population,  
-       (MAX(total_deaths) * 100.0) / NULLIF(MAX(population), 0) AS PopulationPercentage
-FROM PortfolioProject..covidDeaths
-WHERE continent <> ''
-GROUP BY location
---ORDER BY PopulationPercentage DESC;
-
---Africa
-CREATE VIEW AfricaTotalDeathsVSPop AS
-SELECT Location, 
-        MAX(total_deaths) AS TotalDeaths,
-       MAX(population) AS Population,  
-       (MAX(total_deaths) * 100.0) / NULLIF(MAX(population), 0) AS PopulationPercentage
-FROM PortfolioProject..covidDeaths
-WHERE continent like 'Africa'
-GROUP BY location
-
---Nigeria
---Daily figures
-CREATE VIEW NigeriaDailyDeathsVSPop AS
-Select location, date,population, total_deaths, 
-(CONVERT(float, total_deaths) / NULLIF(CONVERT(float, population), 0)) * 100 AS PopulationPercentage
-from PortfolioProject..covidDeaths
-WHERE location like 'Nigeria'
---order by 1,2
-
---Total figures
-SELECT Location, 
-       MAX(total_deaths) AS TotalDeaths,
-       MAX(population) AS Population,  
-       (MAX(total_deaths) * 100.0) / NULLIF(MAX(population), 0) AS PopulationPercentage
-FROM PortfolioProject..covidDeaths
-WHERE location like 'Nigeria'
-GROUP BY location;
-
-
---Total cases vs Total Deaths
-CREATE VIEW GlobalCasesVsDeaths AS
-Select location, date, total_cases,total_deaths, 
-(CONVERT(float, total_deaths) / NULLIF(CONVERT(float, total_cases), 0)) * 100 AS Deathpercentage
-from PortfolioProject..covidDeaths
-WHERE continent <> ''
---order by 1,2
-
-CREATE VIEW AfricaCasesVsDeaths AS
-Select location, date, total_cases,total_deaths, 
-(CONVERT(float, total_deaths) / NULLIF(CONVERT(float, total_cases), 0)) * 100 AS Deathpercentage
-from PortfolioProject..covidDeaths
-WHERE continent like 'Africa'
---order by 1,2
-
---Nigeria
-CREATE VIEW NigeriaDailyCasesVsDeaths AS
-Select location, date, total_cases,total_deaths, 
-(CONVERT(float, total_deaths) / NULLIF(CONVERT(float, total_cases), 0)) * 100 AS Deathpercentage
-from PortfolioProject..covidDeaths
-WHERE location like 'Nigeria'
---order by 1,2
-
---Highest infection rate
-CREATE VIEW GlobalInfectionRate AS
-Select location,population, MAX(total_cases) AS HighesInfectionCount, 
-MAX(CONVERT(float, total_cases) / NULLIF(CONVERT(float, population), 0)) * 100 AS PopulationPercentage
-from PortfolioProject..covidDeaths
-WHERE continent is not NUll
-GROUP BY location, population
---order by 4 desc
-
---Africa
-CREATE VIEW AfricaInfectionRate AS
-Select location,population, MAX(total_cases) AS HighesInfectionCount, 
-MAX(CONVERT(float, total_cases) / NULLIF(CONVERT(float, population), 0)) * 100 AS PopulationPercentage
-from PortfolioProject..covidDeaths
-WHERE continent LIKE'Africa'
-GROUP BY location, population
---order by 4 desc
-
---VaccinationVsPop
---Global
-CREATE VIEW VaccinationVsPopGlobal AS
-SELECT D.continent, D.location, D.date, D.population, V.new_vaccinations,
-SUM(V.new_vaccinations) OVER (Partition by D.location ORDER BY D.location, D.date) PeopleVaccinatedRolling 
-FROM PortfolioProject..CovidDeaths D
-JOIN PortfolioProject..CovidVaccinations V 
-	ON D.location = V.Location
-	AND D.date = V.date
-WHERE D.continent <> ''  -- Filter out rows where continent is an empty string
---ORDER BY 2, 3;
-
---Africa
-CREATE VIEW VaccinationVsPopAfrica AS
-SELECT D.continent, D.location, D.date, D.population, V.new_vaccinations,
-SUM(V.new_vaccinations) OVER (Partition by D.location ORDER BY D.location, D.date) PeopleVaccinatedRolling 
-FROM PortfolioProject..CovidDeaths D
-JOIN PortfolioProject..CovidVaccinations V 
-	ON D.location = V.Location
-	AND D.date = V.date
-WHERE D.continent LIKE 'Africa'  -- Filter out rows where continent is an empty string
---ORDER BY 2, 3;
+SELECT location, doses_per_100_people
+FROM Latest
+WHERE rn = 1
+ORDER BY doses_per_100_people DESC;
+GO
