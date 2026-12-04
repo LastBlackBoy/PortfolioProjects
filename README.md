@@ -126,6 +126,16 @@ I am a research and data analyst with 7+ years of experience in policy research,
 **Why it matters:** Knowing which channel and customer type drive cancellations shows where a deposit or cancellation policy would protect the most revenue.
 ---
 
+## Bonus: Data Dash (browser game)
+
+**Folder:** `data-dash/`
+
+A small arcade game I built with plain HTML, CSS and JavaScript. Move the collector to catch clean data points and insights, and dodge errors like `NULL`, `#N/A` and `#DIV/0!`. The game speeds up every 15 seconds, and catching 10 in a row doubles your points.
+
+**How to play:** download `data-dash/index.html` and open it in any browser. Controls: mouse, touch, or ← → / A D. Press P to pause.
+
+---
+
 ## Tools
 
 | Area | Tools |
@@ -153,6 +163,8 @@ PortfolioProjects/
 ├── Covid Portfolio Query Script.sql
 ├── Road Accidents.pbix
 ├── SGH Hotel.pbix
+├── data-dash/
+│   └── index.html           # Data Dash browser game
 └── images/                  # dashboard screenshots used in this README
     ├── conflicts-executive-summary.png
     ├── conflicts-trends.png

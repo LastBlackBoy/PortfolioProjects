@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Dash</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; background: #0f172a; color: #e2e8f0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    touch-action: none; user-select: none;
+  }
+  #wrap { position: relative; width: min(96vw, 480px); aspect-ratio: 3 / 4; }
+  canvas { width: 100%; height: 100%; display: block; border-radius: 12px;
+           background: #111827; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+  #overlay {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    padding: 24px; background: rgba(15,23,42,.88); border-radius: 12px;
+  }
+  #overlay.hidden { display: none; }
+  h1 { margin: 0 0 8px; font-size: 2.2rem; color: #38bdf8; letter-spacing: 1px; }
+  p { margin: 6px 0; line-height: 1.45; color: #cbd5e1; }
+  .legend { margin: 14px 0; text-align: left; font-size: .95rem; }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+         margin-right: 8px; vertical-align: middle; }
+  button {
+    margin-top: 14px; padding: 12px 28px; font-size: 1.1rem; font-weight: 600;
+    border: 0; border-radius: 8px; background: #38bdf8; color: #0f172a; cursor: pointer;
+  }
+  button:hover { background: #7dd3fc; }
+  .small { font-size: .85rem; color: #94a3b8; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="480" height="640"></canvas>
+  <div id="overlay">
+    <h1>Data Dash</h1>
+    <p>Clean the dataset before the errors get in.</p>
+    <div class="legend">
+      <div><span class="dot" style="background:#38bdf8"></span>Data point: +1</div>
+      <div><span class="dot" style="background:#facc15"></span>Insight: +5</div>
+      <div><span class="dot" style="background:#4ade80"></span>Backup: +1 life</div>
+      <div><span class="dot" style="background:#f87171"></span>Error (NULL, #N/A…): −1 life</div>
+    </div>
+    <p class="small">Move: mouse, touch, or ← → / A D · Pause: P</p>
+    <p id="msg" class="small"></p>
+    <button id="start">Play</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  const overlay = document.getElementById("overlay");
+  const startBtn = document.getElementById("start");
+  const msg = document.getElementById("msg");
+
+  const ERRORS = ["NULL", "#N/A", "NaN", "#REF!", "#DIV/0!", "dup"];
+  const BEST_KEY = "dataDashBest";
+
+  let state, keys = {}, pointerX = null, lastTime = 0, running = false, paused = false;
+
+  function reset() {
+    state = {
+      player: { x: W / 2, y: H - 50, w: 90, h: 18, speed: 420 },
+      items: [], particles: [],
+      score: 0, lives: 3, level: 1,
+      spawnTimer: 0, elapsed: 0, combo: 0,
+      best: Number(localStorage.getItem(BEST_KEY) || 0),
+    };
+  }
+
+  function spawn() {
+    const r = Math.random();
+    let type;
+    if (r < 0.03 && state.lives < 5) type = "life";
+    else if (r < 0.10) type = "insight";
+    else if (r < 0.10 + Math.min(0.15 + state.level * 0.03, 0.45)) type = "error";
+    else type = "data";
+
+    const size = type === "error" ? 22 : 12;
+    state.items.push({
+      type, size,
+      x: size + Math.random() * (W - size * 2),
+      y: -size,
+      vy: 120 + state.level * 22 + Math.random() * 60,
+      vx: type === "error" && state.level > 3 ? (Math.random() - 0.5) * 80 : 0,
+      label: ERRORS[Math.floor(Math.random() * ERRORS.length)],
+    });
+  }
+
+  function burst(x, y, color, n = 12) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, s = 60 + Math.random() * 160;
+      state.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.6, color });
+    }
+  }
+
+  function update(dt) {
+    const p = state.player;
+    state.elapsed += dt;
+    state.level = 1 + Math.floor(state.elapsed / 15);
+
+    // movement
+    let dir = 0;
+    if (keys.ArrowLeft || keys.a) dir -= 1;
+    if (keys.ArrowRight || keys.d) dir += 1;
+    if (dir) { p.x += dir * p.speed * dt; pointerX = null; }
+    else if (pointerX !== null) p.x += (pointerX - p.x) * Math.min(1, dt * 14);
+    p.x = Math.max(p.w / 2, Math.min(W - p.w / 2, p.x));
+
+    // spawning
+    state.spawnTimer -= dt;
+    if (state.spawnTimer <= 0) {
+      spawn();
+      state.spawnTimer = Math.max(0.22, 0.9 - state.level * 0.07) * (0.6 + Math.random() * 0.8);
+    }
+
+    // items
+    for (let i = state.items.length - 1; i >= 0; i--) {
+      const it = state.items[i];
+      it.y += it.vy * dt;
+      it.x += it.vx * dt;
+      if (it.x < it.size || it.x > W - it.size) it.vx *= -1;
+
+      const caught = it.y + it.size >= p.y && it.y - it.size <= p.y + p.h &&
+                     it.x >= p.x - p.w / 2 - it.size / 2 && it.x <= p.x + p.w / 2 + it.size / 2;
+      if (caught) {
+        state.items.splice(i, 1);
+        if (it.type === "error") {
+          state.lives--; state.combo = 0;
+          burst(it.x, it.y, "#f87171", 20);
+          if (state.lives <= 0) return gameOver();
+        } else if (it.type === "life") {
+          state.lives++; burst(it.x, it.y, "#4ade80");
+        } else {
+          state.combo++;
+          const bonus = state.combo >= 10 ? 2 : 1;
+          state.score += (it.type === "insight" ? 5 : 1) * bonus;
+          burst(it.x, it.y, it.type === "insight" ? "#facc15" : "#38bdf8", 8);
+        }
+      } else if (it.y - it.size > H) {
+        state.items.splice(i, 1);
+        if (it.type === "data" || it.type === "insight") state.combo = 0;
+      }
+    }
+
+    // particles
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 300 * dt; pt.life -= dt;
+      if (pt.life <= 0) state.particles.splice(i, 1);
+    }
+  }
+
+  function drawGrid() {
+    ctx.strokeStyle = "rgba(148,163,184,0.07)";
+    ctx.lineWidth = 1;
+    const off = (state.elapsed * 30) % 40;
+    for (let y = off - 40; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    drawGrid();
+
+    for (const it of state.items) {
+      if (it.type === "error") {
+        ctx.fillStyle = "#7f1d1d";
+        ctx.strokeStyle = "#f87171";
+        ctx.lineWidth = 2;
+        ctx.font = "bold 13px monospace";
+        const tw = ctx.measureText(it.label).width + 14;
+        roundRect(it.x - tw / 2, it.y - 12, tw, 24, 6);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#fecaca";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(it.label, it.x, it.y + 1);
+      } else {
+        const color = it.type === "insight" ? "#facc15" : it.type === "life" ? "#4ade80" : "#38bdf8";
+        ctx.shadowColor = color; ctx.shadowBlur = 12;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        if (it.type === "insight") star(it.x, it.y, it.size + 2);
+        else ctx.arc(it.x, it.y, it.size / (it.type === "life" ? 1 : 1.2), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        if (it.type === "life") {
+          ctx.fillStyle = "#052e16"; ctx.font = "bold 14px sans-serif";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText("+", it.x, it.y + 1);
+        }
+      }
+    }
+
+    for (const pt of state.particles) {
+      ctx.globalAlpha = Math.max(0, pt.life / 0.6);
+      ctx.fillStyle = pt.color;
+      ctx.fillRect(pt.x - 2, pt.y - 2, 4, 4);
+    }
+    ctx.globalAlpha = 1;
+
+    // player: a little bar-chart collector
+    const p = state.player;
+    ctx.fillStyle = "#1e293b";
+    roundRect(p.x - p.w / 2, p.y, p.w, p.h, 6); ctx.fill();
+    ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2; ctx.stroke();
+    const bars = [0.5, 0.8, 0.6, 1];
+    bars.forEach((b, i) => {
+      ctx.fillStyle = "#38bdf8";
+      const bw = 10, gap = (p.w - bars.length * bw) / (bars.length + 1);
+      const bx = p.x - p.w / 2 + gap + i * (bw + gap);
+      const bh = 14 * b;
+      ctx.fillRect(bx, p.y - bh - 2, bw, bh);
+    });
+
+    // HUD
+    ctx.fillStyle = "#e2e8f0"; ctx.textBaseline = "top";
+    ctx.font = "bold 18px system-ui, sans-serif";
+    ctx.textAlign = "left";  ctx.fillText(`Rows: ${state.score}`, 14, 12);
+    ctx.textAlign = "center"; ctx.fillText(`Level ${state.level}`, W / 2, 12);
+    ctx.textAlign = "right"; ctx.fillStyle = "#4ade80";
+    ctx.fillText("♥".repeat(state.lives), W - 14, 12);
+    ctx.font = "13px system-ui, sans-serif"; ctx.fillStyle = "#94a3b8";
+    ctx.textAlign = "left"; ctx.fillText(`Best: ${state.best}`, 14, 36);
+    if (state.combo >= 10) {
+      ctx.textAlign = "center"; ctx.fillStyle = "#facc15";
+      ctx.fillText(`Streak ×2 (${state.combo})`, W / 2, 36);
+    }
+    if (paused) {
+      ctx.fillStyle = "rgba(15,23,42,.7)"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#e2e8f0"; ctx.font = "bold 32px system-ui"; ctx.textAlign = "center";
+      ctx.textBaseline = "middle"; ctx.fillText("Paused", W / 2, H / 2);
+    }
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+
+  function star(cx, cy, r) {
+    for (let i = 0; i < 10; i++) {
+      const rad = i % 2 ? r / 2.2 : r, a = -Math.PI / 2 + i * Math.PI / 5;
+      ctx.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
+    }
+    ctx.closePath();
+  }
+
+  function loop(t) {
+    if (!running) return;
+    const dt = Math.min(0.05, (t - lastTime) / 1000 || 0);
+    lastTime = t;
+    if (!paused) update(dt);
+    if (running) draw();
+    requestAnimationFrame(loop);
+  }
+
+  function start() {
+    reset();
+    overlay.classList.add("hidden");
+    running = true; paused = false;
+    lastTime = performance.now();
+    requestAnimationFrame(loop);
+  }
+
+  function gameOver() {
+    running = false;
+    const newBest = state.score > state.best;
+    if (newBest) localStorage.setItem(BEST_KEY, state.score);
+    draw();
+    msg.textContent = newBest
+      ? `New best! You cleaned ${state.score} rows.`
+      : `You cleaned ${state.score} rows. Best: ${state.best}.`;
+    startBtn.textContent = "Play again";
+    overlay.classList.remove("hidden");
+  }
+
+  // input
+  window.addEventListener("keydown", e => {
+    keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = true;
+    if ((e.key === "p" || e.key === "P") && running) paused = !paused;
+    if ((e.key === "Enter" || e.key === " ") && !running) { e.preventDefault(); start(); }
+  });
+  window.addEventListener("keyup", e => { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; });
+  function setPointer(clientX) {
+    const rect = canvas.getBoundingClientRect();
+    pointerX = (clientX - rect.left) * (W / rect.width);
+  }
+  canvas.addEventListener("pointermove", e => setPointer(e.clientX));
+  canvas.addEventListener("pointerdown", e => setPointer(e.clientX));
+  window.addEventListener("blur", () => { if (running) paused = true; });
+  startBtn.addEventListener("click", start);
+
+  reset();
+  draw();
+})();
+</script>
+</body>
+</html>
