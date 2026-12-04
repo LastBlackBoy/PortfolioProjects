@@ -126,6 +126,16 @@ I am a research and data analyst with 7+ years of experience in policy research,
 **Why it matters:** Knowing which channel and customer type drive cancellations shows where a deposit or cancellation policy would protect the most revenue.
 ---
 
+## Bonus: Riverbend (community simulation game)
+
+**Folder:** `riverbend/`
+
+A village-building simulation written in plain HTML, CSS and JavaScript. Ten settlers found a village by a river, and you guide it from a hamlet to a city over the years. Each month the model updates population (births, deaths, people moving in and out), food, water, jobs, money and happiness. Dry and rainy seasons change harvests, and random events such as droughts, floods, fevers and festivals test the community. A live chart tracks population over time.
+
+**How to play:** download `riverbend/index.html` and open it in any browser. Pick a building from the bar under the map and click open grass. Use the buttons at the top to pause or speed up time.
+
+---
+
 ## Bonus: Data Dash (browser game)
 
 **Folder:** `data-dash/`
@@ -163,6 +173,8 @@ PortfolioProjects/
 ├── Covid Portfolio Query Script.sql
 ├── Road Accidents.pbix
 ├── SGH Hotel.pbix
+├── riverbend/
+│   └── index.html           # Riverbend community simulation game
 ├── data-dash/
 │   └── index.html           # Data Dash browser game
 └── images/                  # dashboard screenshots used in this README
