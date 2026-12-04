@@ -66,13 +66,17 @@
 
   let state, keys = {}, pointerX = null, lastTime = 0, running = false, paused = false;
 
+  function loadBest() {
+    try { return Number(localStorage.getItem(BEST_KEY) || 0); } catch (e) { return 0; }
+  }
+
   function reset() {
     state = {
       player: { x: W / 2, y: H - 50, w: 90, h: 18, speed: 420 },
       items: [], particles: [],
       score: 0, lives: 3, level: 1,
       spawnTimer: 0, elapsed: 0, combo: 0,
-      best: Number(localStorage.getItem(BEST_KEY) || 0),
+      best: loadBest(),
     };
   }
 
@@ -276,7 +280,7 @@
   function gameOver() {
     running = false;
     const newBest = state.score > state.best;
-    if (newBest) localStorage.setItem(BEST_KEY, state.score);
+    if (newBest) { try { localStorage.setItem(BEST_KEY, state.score); } catch (e) {} }
     draw();
     msg.textContent = newBest
       ? `New best! You cleaned ${state.score} rows.`
