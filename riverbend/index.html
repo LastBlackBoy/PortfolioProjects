@@ -7,35 +7,43 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: warm, unhurried, a village chronicle you tend over years.
-   IDEA: a hand-painted settlement map beside the village ledger.
-   PICTURE: the living tile map with walking villagers, seasons and smoke.
-   COLOUR and TYPE: grass and river fields, terracotta roofs as accent; Fredoka + Nunito.
+/* VOICE: warm and unhurried, a village story told across generations.
+   IDEA: a painted map of an African river valley beside the assembly's shared ledger.
+   PICTURE: the living map: fruit trees, grazing antelope, elephants, round thatched huts, villagers.
+   COLOUR and TYPE: forest green and laterite red earth, thatch gold as accent; Fredoka + Nunito.
    LAYOUT: map with build bar first, ledger column beside it, stacking on phones. */
-:root{color-scheme:light dark;--bg:light-dark(#e9f0e1,#101c16);--panel:light-dark(#ffffff,#1a2b22);--ink:light-dark(#1c2a22,#e4eee6);--soft:light-dark(#5a6b60,#9fb3a6);--line:light-dark(#d5e0d0,#2b4236);--roof:#c4522e;--river:#3d8fc4;--leaf:#4f8f3a}
+:root{color-scheme:light dark;--bg:light-dark(#eef1e4,#10190f);--panel:light-dark(#ffffff,#1b2a1a);--ink:light-dark(#1d2a1b,#e6eee2);--soft:light-dark(#5b6b57,#a2b49c);--line:light-dark(#d8e0cc,#2d4229);--earth:#b5562b;--thatch:#d9a93a;--leaf:#3f8a35;--river:#3489b8}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0;line-height:1.05}
-.top{background:#23452f;color:#f1f6ee;padding:16px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.top{background:#1f3d1c;color:#f3f1e4;padding:16px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;border-bottom:6px solid var(--earth)}
 .top h1{font-size:clamp(28px,4vw,40px)}
-#when{margin:4px 0 0;color:#c9dcc6;font-size:16px}
+#when{margin:4px 0 0;color:#d6dcc3;font-size:16px}
 .speed{display:flex;gap:6px}
 button{font:600 15px Nunito,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;padding:0 14px}
-button:focus-visible{outline:3px solid var(--river);outline-offset:2px}
-.speed button{background:#2f5a3e;color:#f1f6ee;border-color:#3f6e4f;min-width:52px}
-.speed button.on{background:#f1f6ee;color:#23452f}
+button:focus-visible{outline:3px solid var(--thatch);outline-offset:2px}
+.speed button{background:#2c5428;color:#f3f1e4;border-color:#3d6a37;min-width:52px}
+.speed button.on{background:#f3f1e4;color:#1f3d1c}
 .game{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;padding:20px max(4vw,16px);max-width:1280px;margin:0 auto}
-.mapwrap{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(20,40,25,.25);background:#7fb24a}
+.mapwrap{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(20,35,15,.28);background:#5f9e3c}
 canvas{display:block;width:100%;height:auto;touch-action:manipulation;cursor:crosshair}
-#banner{position:absolute;left:50%;top:14px;transform:translate(-50%,-8px);background:rgba(28,42,34,.92);color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;max-width:90%;text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
+#banner{position:absolute;left:50%;top:14px;transform:translate(-50%,-8px);background:rgba(29,42,27,.93);color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;width:max-content;max-width:90%;text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
 #banner.show{opacity:1;transform:translate(-50%,0)}
-#over{position:absolute;inset:0;background:rgba(16,28,22,.85);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:10px}
-#over[hidden]{display:none}
+.modal{position:absolute;inset:0;background:rgba(16,25,15,.78);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal[hidden]{display:none}
+.card{background:var(--panel);color:var(--ink);border-radius:14px;padding:20px 22px;max-width:440px;box-shadow:0 12px 40px rgba(0,0,0,.4);border-top:6px solid var(--thatch)}
+.card h2{font-size:24px;margin-bottom:8px}
+.card .kicker{color:var(--soft);font-weight:700;font-size:14px;margin:0 0 4px}
+.card p{margin:0 0 14px}
+.card .row{display:flex;flex-wrap:wrap;gap:8px}
+.card .row button{flex:1 1 160px;text-align:left;padding:8px 12px;line-height:1.3}
+.card .row button small{display:block;color:var(--soft);font-weight:600}
+.card .row button:first-child{border-color:var(--leaf);box-shadow:inset 0 0 0 1px var(--leaf)}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .tools button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:6px 12px;line-height:1.2;min-width:96px}
 .tools button small{color:var(--soft);font-weight:600;font-size:13px}
-.tools button.on{border-color:var(--roof);box-shadow:inset 0 0 0 2px var(--roof)}
+.tools button.on{border-color:var(--earth);box-shadow:inset 0 0 0 2px var(--earth)}
 .tools button:disabled{opacity:.45;cursor:not-allowed}
 #info{margin:10px 2px 0;color:var(--soft);min-height:1.5em}
 .side{display:flex;flex-direction:column;gap:14px}
@@ -47,11 +55,13 @@ canvas{display:block;width:100%;height:auto;touch-action:manipulation;cursor:cro
 .meter{grid-column:1/-1}
 .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%;border-radius:5px;transition:width .4s}
-#advice{font-weight:700;border-left:4px solid var(--roof);padding:10px 14px;background:var(--panel);border-radius:0 12px 12px 0}
-.fig{position:relative;min-height:150px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.seg{display:flex;gap:6px}.seg button{flex:1}.seg button.on{background:#23452f;color:#fff;border-color:#23452f}
+#advice{font-weight:700;border-left:4px solid var(--earth);padding:10px 14px;background:var(--panel);border-radius:0 12px 12px 0}
+.fig{position:relative;min-height:160px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-bottom:4px}
+.key i{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.seg{display:flex;flex-direction:column;gap:6px}.seg button{text-align:left}.seg button.on{background:#1f3d1c;color:#fff;border-color:#1f3d1c}
 .note{margin:8px 0 0;color:var(--soft);font-size:14px}
-#log{list-style:none;margin:0;padding:0;max-height:220px;overflow-y:auto;font-size:14px}
+#log{list-style:none;margin:0;padding:0;max-height:240px;overflow-y:auto;font-size:14px}
 #log li{padding:6px 0;border-top:1px solid var(--line)}
 #log li:first-child{border-top:0}
 #log time{color:var(--soft);font-weight:700;margin-right:6px;white-space:nowrap}
@@ -78,26 +88,42 @@ canvas{display:block;width:100%;height:auto;touch-action:manipulation;cursor:cro
     <div class="mapwrap">
       <canvas id="map" aria-label="Village map"></canvas>
       <div id="banner" role="status"></div>
-      <div id="over" hidden>
-        <h2 style="font-size:32px">Riverbend has emptied</h2>
-        <p id="overText"></p>
-        <button id="again">Found a new village</button>
+      <div class="modal" id="choice" hidden>
+        <div class="card" role="dialog" aria-labelledby="chTitle">
+          <p class="kicker">The village assembly meets</p>
+          <h2 id="chTitle"></h2>
+          <p id="chText"></p>
+          <div class="row" id="chBtns"></div>
+        </div>
+      </div>
+      <div class="modal" id="over" hidden>
+        <div class="card">
+          <h2>Riverbend has emptied</h2>
+          <p id="overText"></p>
+          <button id="again">Found a new village</button>
+        </div>
       </div>
     </div>
     <div class="tools" id="tools"></div>
-    <p id="info">Pick something to build, then click an empty patch of grass.</p>
+    <p id="info">Pick something to build, then click open grass.</p>
   </section>
 
   <aside class="side">
     <div class="panel stats" id="stats"></div>
     <div id="advice"></div>
-    <div class="panel"><h2>Population over time</h2><div class="fig" id="chart"><svg id="chartSvg"></svg></div></div>
     <div class="panel">
-      <h2>Taxes</h2>
-      <div class="seg" id="tax">
-        <button data-t="low">Low</button><button data-t="normal">Normal</button><button data-t="high">High</button>
+      <h2>Over the generations</h2>
+      <div class="key"><span><i style="background:#c9771f"></i>Population</span><span><i style="background:#3f8a35"></i>Land health, %</span></div>
+      <div class="fig" id="chart"><svg id="chartSvg"></svg></div>
+    </div>
+    <div class="panel">
+      <h2>What we take from the land</h2>
+      <div class="seg" id="rule">
+        <button data-r="need">Only what we need</button>
+        <button data-r="more">A little more</button>
+        <button data-r="all">All we can</button>
       </div>
-      <p class="note">Higher taxes fill the treasury but make people less happy.</p>
+      <p class="note" id="ruleNote"></p>
     </div>
     <div class="panel"><h2>Village chronicle</h2><ol id="log"></ol></div>
     <button id="reset">Start a new village</button>
@@ -107,38 +133,42 @@ canvas{display:block;width:100%;height:auto;touch-action:manipulation;cursor:cro
 <section class="how">
   <h2>How the village works</h2>
   <ul>
-    <li><b>Time</b> passes one month every two seconds at normal speed. Dry season (November to March) cuts harvests; the rainy season boosts them.</li>
-    <li><b>Food:</b> each person eats 1 food a month. Farms grow 12, a quarter more beside the river. When the stores run out, people go hungry, get sick and leave.</li>
-    <li><b>Water:</b> homes need a well within 3 tiles. Homes without water make people unhappy.</li>
-    <li><b>Jobs:</b> 6 in 10 villagers work. Farms are staffed first, then clinics, schools, markets and workshops. A building without enough workers produces less.</li>
-    <li><b>Growth:</b> babies are born when there is room. When people are happy and homes are free, newcomers move in. When they are unhappy, families leave.</li>
-    <li><b>Happiness</b> rises with water, parks, markets, schools and clinics, and falls with hunger, unemployment, crowding and high taxes. Bigger towns expect more services.</li>
-    <li><b>Money:</b> working villagers pay taxes; markets and workshops earn trade income. Every building costs upkeep each month.</li>
-    <li><b>Events:</b> droughts, floods, fevers, festivals, traders and new families arrive at random. A clinic protects against outbreaks.</li>
+    <li><b>Time</b> passes one month every two seconds at normal speed. The harmattan dry season (November to March) slows crops and fruit; mango season (March to June) brings plenty; the rains (April to October) feed the farms.</li>
+    <li><b>Everything is shared.</b> All food goes into the communal granary and is shared equally, so no one goes hungry while others eat. If the granary runs empty, everyone goes short together.</li>
+    <li><b>Food</b> comes from farms, fruit gathered from mature trees, and hunting. Each person eats 1 food a month. Without granaries, food beyond what the village can store spoils.</li>
+    <li><b>Work:</b> 6 in 10 villagers work. Farms, clinics, schools and craft halls are staffed first; everyone else gathers fruit, hunts and collects materials.</li>
+    <li><b>Materials</b> (clay, thatch, deadwood) come from everyone's shared labour and from craft halls. Felling a tree gives more at once, but you lose its fruit and the animals' shelter.</li>
+    <li><b>The land</b> renews itself: herds grow back, and new trees sprout near old ones. Take only what you need and it lasts forever; take everything and the herds vanish and the forest thins.</li>
+    <li><b>Land health</b> compares the forest and herds with how the founders found them. A healthy land keeps rains steady and spirits high. Every 20 years, a generation passes and the elders judge what you have left.</li>
+    <li><b>The assembly</b> sometimes faces hard choices, such as timber traders, a family wanting private land, or neighbours in need. What you decide shapes the village.</li>
   </ul>
 </section>
 
 <script>
 {
-const COLS = 20, ROWS = 14, T = 32, MONTH_MS = 2000, SAVE_KEY = "riverbendSave1";
+const COLS = 20, ROWS = 14, T = 32, MONTH_MS = 2000, SAVE_KEY = "riverbendAfrica1";
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-const DRY = [10, 11, 0, 1, 2];
+const DRY = [10, 11, 0, 1, 2], MANGO = [2, 3, 4, 5];
 const B = {
-  house:    { name: "House",    cost: 50,  up: 1, jobs: 0, desc: "Homes for 6 people." },
-  farm:     { name: "Farm",     cost: 40,  up: 1, jobs: 3, desc: "Grows 12 food a month, more beside the river. 3 jobs." },
-  well:     { name: "Well",     cost: 30,  up: 1, jobs: 0, desc: "Clean water for homes within 3 tiles." },
-  market:   { name: "Market",   cost: 120, up: 3, jobs: 5, desc: "Earns 15 coins a month and cheers people up. 5 jobs." },
-  school:   { name: "School",   cost: 150, up: 5, jobs: 3, desc: "Educates up to 150 people. Unlocks workshops. 3 jobs." },
-  clinic:   { name: "Clinic",   cost: 180, up: 6, jobs: 4, desc: "Serves 150 people: halves deaths and stops outbreaks. 4 jobs." },
-  workshop: { name: "Workshop", cost: 200, up: 4, jobs: 8, needs: "school", desc: "Earns 25 coins a month. Needs a school. 8 jobs." },
-  park:     { name: "Park",     cost: 25,  up: 0.5, jobs: 0, desc: "Makes homes within 2 tiles happier." },
+  hut:     { name: "Round hut",    cost: 30,  up: 0.3, jobs: 0, desc: "A mud-walled, thatched home for 6 people." },
+  farm:    { name: "Farm",         cost: 15,  up: 0.2, jobs: 3, desc: "Millet, yam and cassava: 12 food a month, more beside the river. 3 workers." },
+  well:    { name: "Well",         cost: 20,  up: 0.2, jobs: 0, desc: "Clean water for huts within 3 tiles." },
+  granary: { name: "Granary",      cost: 40,  up: 0.5, jobs: 0, desc: "Stores 300 more food so the harvest does not spoil." },
+  square:  { name: "Meeting tree", cost: 50,  up: 0.5, jobs: 0, desc: "A shaded square where the assembly meets. Brings people together." },
+  school:  { name: "School",       cost: 90,  up: 2,   jobs: 3, desc: "Teaches up to 150 people. Unlocks the craft hall. 3 teachers." },
+  clinic:  { name: "Clinic",       cost: 110, up: 2.5, jobs: 4, desc: "Cares for 150 people: halves deaths and stops fevers. 4 workers." },
+  craft:   { name: "Craft hall",   cost: 100, up: 1.5, jobs: 8, needs: "school", desc: "Weavers, potters and smiths make 12 materials a month. 8 workers." },
 };
-const TOOLS = ["house", "farm", "well", "market", "school", "clinic", "workshop", "park", "clear"];
-const STAFF_ORDER = ["farm", "clinic", "school", "market", "workshop"];
-const TAX = { low: { rate: 1.5, mood: 5 }, normal: { rate: 2.5, mood: 0 }, high: { rate: 4, mood: -10 } };
+const TOOLS = ["hut", "farm", "well", "granary", "square", "school", "clinic", "craft", "plant", "clear"];
+const STAFF_ORDER = ["farm", "clinic", "school", "craft"];
+const RULES = {
+  need: { fruit: 0.6, hunt: 0.01, fell: 0, mood: 3,  note: "The herds and forest renew faster than we use them. They will be here for our grandchildren." },
+  more: { fruit: 0.8, hunt: 0.03, fell: 0, mood: 0,  note: "More food now, but the herds will slowly thin." },
+  all:  { fruit: 1.0, hunt: 0.10, fell: 1, mood: -5, note: "The granary fills fast and trees are felled for materials, but the herds will vanish and the forest will shrink." },
+};
 const TITLES = [[500, "City"], [250, "Market town"], [100, "Town"], [25, "Village"], [0, "Hamlet"]];
-const CLOTHES = ["#c4522e", "#3d8fc4", "#e0a72e", "#7b4fa0", "#2a9d8f", "#f2f2f2", "#d16b9a"];
-const SKIN = ["#6b4226", "#3b2416", "#8d5a3b", "#a8704a"];
+const CLOTHES = ["#c9771f", "#2f6db5", "#d9a93a", "#8a3b8f", "#1e8a7a", "#f4efe2", "#c93f3f", "#e5762b"];
+const SKIN = ["#5a3520", "#3b2214", "#7a4a2c", "#4a2c1a"];
 
 const $ = id => document.getElementById(id);
 const canvas = $("map"), ctx = canvas.getContext("2d");
@@ -147,14 +177,15 @@ const dpr = Math.min(2, window.devicePixelRatio || 1);
 [canvas, off].forEach(c => { c.width = COLS * T * dpr; c.height = ROWS * T * dpr; });
 ctx.setTransform(dpr, 0, 0, dpr, 0, 0); octx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-let S, st = {}, tool = null, hover = null, speed = 1, acc = 0, last = performance.now(), dirty = true;
-let walkers = [], floats = [], resetArmed = false;
+let S, st = {}, tool = null, hover = null, speed = 1, prevSpeed = 1, acc = 0, last = performance.now(), dirty = true;
+let walkers = [], beasts = [], floats = [], resetArmed = false;
 
 const tile = (x, y) => (x >= 0 && y >= 0 && x < COLS && y < ROWS) ? S.tiles[y * COLS + x] : null;
 const rand = n => Math.floor(Math.random() * n);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const isDry = () => DRY.includes(S.month);
 const stamp = () => `Y${S.year} ${MONTHS[S.month].slice(0, 3)}`;
+const mature = t => t.t === "tree" && t.age >= 12;
 function each(fn) { for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) fn(tile(x, y), x, y); }
 function count(type) { let n = 0; each(t => { if (t.b === type) n++; }); return n; }
 function near(x, y, type, r) {
@@ -164,13 +195,17 @@ function near(x, y, type, r) {
   }
   return false;
 }
-function byWater(x, y) { return [[1,0],[-1,0],[0,1],[0,-1]].some(([dx, dy]) => tile(x + dx, y + dy)?.t === "water"); }
+const DIRS = [[1,0],[-1,0],[0,1],[0,-1]];
+function byWater(x, y) { return DIRS.some(([dx, dy]) => tile(x + dx, y + dy)?.t === "water"); }
+function treesAround(x, y) { let n = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const t = tile(x + dx, y + dy); if (t && mature(t)) n++; } return n; }
+function plant(t, age) { t.t = "tree"; t.k = rand(4); t.age = age; }
 
 function newGame() {
   const tiles = [];
-  for (let i = 0; i < COLS * ROWS; i++) tiles.push({ t: "grass", b: null, v: Math.random() });
-  S = { tiles, month: 0, year: 1, pop: 10, food: 40, coins: 300, happy: 62, tax: "normal",
-        hist: [10], log: [], drought: 0, boost: 0, hunger: false, title: "Hamlet", peak: 10 };
+  for (let i = 0; i < COLS * ROWS; i++) tiles.push({ t: "grass", b: null, v: Math.random(), k: 0, age: 0 });
+  S = { tiles, month: 0, year: 1, pop: 12, food: 120, mat: 150, happy: 68, rule: "need",
+        hist: [], log: [], drought: 0, boost: 0, hunger: false, spoiled: 0, title: "Hamlet", peak: 12,
+        wild: 0, wild0: 0, trees0: 0, ivory: false, extinct: false };
   let rx = 13 + rand(3);
   for (let y = 0; y < ROWS; y++) {
     tile(rx, y).t = "water";
@@ -179,96 +214,174 @@ function newGame() {
     if (nx !== rx) tile(nx, y).t = "water";
     rx = nx;
   }
-  for (let k = 0; k < 6; k++) {
+  for (let k = 0; k < 9; k++) {
     const cx = rand(COLS), cy = rand(ROWS);
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
       const t = tile(cx + dx, cy + dy);
-      if (t && t.t === "grass" && Math.random() < 0.6 - (dx * dx + dy * dy) * 0.06) t.t = "tree";
+      if (t && t.t === "grass" && Math.random() < 0.75 - (dx * dx + dy * dy) * 0.07) plant(t, 12 + rand(60));
     }
   }
-  each(t => { if (t.t === "grass") { const r = Math.random(); if (r < 0.04) t.t = "tree"; else if (r < 0.06) t.t = "rock"; } });
-  for (let y = 4; y <= 10; y++) for (let x = 2; x <= 8; x++) tile(x, y).t = "grass";
-  tile(4, 6).b = "house"; tile(6, 6).b = "house"; tile(5, 6).b = "well";
-  tile(4, 8).b = "farm"; tile(5, 8).b = "farm";
-  addLog("Ten settlers made camp by the river and founded Riverbend.");
-  walkers = []; dirty = true;
+  each(t => { if (t.t === "grass") { const r = Math.random(); if (r < 0.12) plant(t, 12 + rand(60)); else if (r < 0.14) t.t = "rock"; } });
+  for (let y = 5; y <= 9; y++) for (let x = 3; x <= 7; x++) tile(x, y).t = "grass";
+  tile(4, 6).b = "hut"; tile(6, 6).b = "hut"; tile(5, 6).b = "well"; tile(5, 8).b = "farm";
+  st = compute();
+  S.trees0 = st.trees; S.wild0 = S.wild = Math.round(st.K * 0.9);
+  addLog("Twelve settlers made their home where the river bends. The land is rich with fruit and game, and they agree to share all things.");
+  walkers = []; beasts = []; dirty = true;
 }
 
-function addLog(text) { S.log.unshift({ d: stamp(), t: text }); S.log.length = Math.min(S.log.length, 40); }
+function addLog(text) { S.log.unshift({ d: stamp(), t: text }); S.log.length = Math.min(S.log.length, 50); }
 
 function compute() {
   const n = {}; Object.keys(B).forEach(k => n[k] = 0);
-  let houses = 0, watered = 0, parked = 0, foodBase = 0;
+  let houses = 0, watered = 0, farmFood = 0, trees = 0, saplings = 0;
   const season = isDry() ? 0.7 : 1.1, drought = S.drought > 0 ? 0.5 : 1;
   each((t, x, y) => {
+    if (t.t === "tree") mature(t) ? trees++ : saplings++;
     if (!t.b) return;
     n[t.b]++;
-    if (t.b === "house") { houses++; if (near(x, y, "well", 3)) watered++; if (near(x, y, "park", 2)) parked++; }
-    if (t.b === "farm") foodBase += 12 * (byWater(x, y) ? 1.25 : 1) * season * drought;
+    if (t.b === "hut") { houses++; if (near(x, y, "well", 3) || byWater(x, y)) watered++; }
+    if (t.b === "farm") farmFood += 12 * (byWater(x, y) ? 1.25 : 1) * season * drought;
   });
-  const pop = S.pop, workers = pop * 0.6;
+  const R = RULES[S.rule], pop = S.pop, workers = pop * 0.6;
   let avail = workers, jobs = 0; const staff = {};
   STAFF_ORDER.forEach(k => {
     const need = n[k] * B[k].jobs; jobs += need;
     const got = Math.min(avail, need); avail -= got;
     staff[k] = need ? got / need : 1;
   });
-  const employed = workers - avail, unemp = workers > 0 ? avail / workers : 0;
+  const gatherers = avail;
+  const fruitSeason = MANGO.includes(S.month) ? 1.5 : isDry() ? 0.7 : 1;
+  const fruit = Math.min(gatherers * 8, trees * 3 * fruitSeason * R.fruit * drought);
+  const hunt = Math.min(gatherers * 1.5, S.wild * R.hunt);
   const housing = houses * 6;
-  const cov = (k, per) => pop > 0 ? Math.min(1, n[k] * per * staff[k] / pop) : 0;
-  const water = houses ? watered / houses : 0, park = houses ? parked / houses : 0;
-  const mkt = cov("market", 120), sch = cov("school", 150), cli = cov("clinic", 150);
+  const cov = (k, per) => pop > 0 ? Math.min(1, n[k] * per * (staff[k] ?? 1) / pop) : 0;
+  const water = houses ? watered / houses : 0;
+  const sq = cov("square", 150), sch = cov("school", 150), cli = cov("clinic", 150);
+  const K = trees * 2 + saplings * 0.5 + 40;
+  const health = S.trees0 ? 0.5 * Math.min(1, (trees + saplings * 0.3) / S.trees0) + 0.5 * Math.min(1, S.wild / (0.75 * S.wild0)) : 1;
   const crowd = housing > 0 && pop > housing ? 40 * (pop / housing - 1) : 0;
-  const base = 50 - Math.min(15, pop / 20);
-  const target = base + 15 * water + 10 * park + 6 * mkt + 8 * sch + 7 * cli - 30 * unemp - crowd + TAX[S.tax].mood + S.boost;
-  const income = employed * TAX[S.tax].rate + n.market * 15 * staff.market + n.workshop * 25 * staff.workshop;
+  const target = 55 - Math.min(15, pop / 20) + 12 * water + 6 * sq + 8 * sch + 7 * cli + 15 * (health - 0.7) - crowd + R.mood + S.boost;
   let upkeep = 0; Object.keys(B).forEach(k => upkeep += n[k] * B[k].up);
-  return { n, houses, housing, jobs, workers, employed, unemp, water, park, mkt, sch, cli, target,
-           foodProd: foodBase * staff.farm, foodUse: pop, income, upkeep };
+  return { n, houses, housing, jobs, workers, gatherers, water, sq, sch, cli, target, trees, saplings, K, health, hunt,
+           fruit, farm: farmFood * staff.farm, foodProd: farmFood * staff.farm + fruit + hunt * 4, foodUse: pop,
+           cap: 150 + 300 * n.granary, matProd: pop * 0.15 + gatherers * 0.35 + n.craft * 12 * staff.craft, upkeep };
 }
 
+/* ---------- events ---------- */
+function randomTiles(pred, k) {
+  const list = []; each((t, x, y) => { if (pred(t, x, y)) list.push(t); });
+  for (let i = list.length - 1; i > 0; i--) { const j = rand(i + 1); [list[i], list[j]] = [list[j], list[i]]; }
+  return list.slice(0, k);
+}
 const EVENTS = [
-  () => { if (S.drought > 0 || !isDry()) return; S.drought = 3; return "Drought. The rains failed, so harvests will be poor for three months."; },
-  () => { S.boost += 12; return "A harvest festival filled the square with music. Spirits are high."; },
+  () => { if (S.drought > 0 || !isDry() || Math.random() > 1.4 - st.health) return; S.drought = 3; return "Drought. The harmattan winds blow hot and the rains are late; crops and fruit will be poor for three months." + (st.health < 0.6 ? " The elders say the thinning forest has made the land dry." : ""); },
+  () => { S.boost += 12; return "A festival of drums and dancing filled the square. Everyone shared the feast."; },
   () => {
     if (S.pop < 15) return;
     const loss = S.pop * (st.cli > 0.5 ? 0.01 : 0.07); S.pop -= loss;
-    return `A fever spread through the village; ${Math.round(loss)} people died.` + (st.cli > 0.5 ? " The clinic kept it from spreading further." : " A clinic would have helped.");
+    return `A fever spread through the huts; ${Math.round(loss)} people died.` + (st.cli > 0.5 ? " The clinic kept it from spreading further." : " A clinic would have saved lives.");
   },
-  () => { const g = 40 + rand(60); S.coins += g; return `Traders passed through and paid ${g} coins in fees.`; },
-  () => { if (isDry() || !st.n.farm) return; S.food += 40; return "A bumper harvest put 40 extra food in the stores."; },
+  () => { if (!MANGO.includes(S.month) || st.trees < 10) return; S.food += 50; return "The mango trees are heavy with fruit. An extra 50 food went into the granary."; },
   () => {
     if (isDry()) return;
-    const farms = []; each((t, x, y) => { if (t.b === "farm" && byWater(x, y)) farms.push(t); });
-    if (!farms.length) return;
-    farms[rand(farms.length)].b = null; dirty = true;
-    return "The river burst its banks and washed away a farm.";
+    const f = randomTiles((t, x, y) => t.b === "farm" && byWater(x, y), 1);
+    if (!f.length) return; f[0].b = null; dirty = true;
+    return "Heavy rains swelled the river and washed away a farm on its bank.";
   },
-  () => { if (st.housing - S.pop < 4 || S.happy < 45) return; S.pop += 4; return "A family of four arrived from a nearby town, looking for a fresh start."; },
-  () => { const c = Math.min(Math.floor(S.coins), 20 + rand(30)); if (c <= 0) return; S.coins -= c; return `A storm tore at the roofs. Repairs cost ${c} coins.`; },
+  () => { if (st.housing - S.pop < 5 || S.happy < 50) return; S.pop += 5; return "A family of five walked in from the hills. They had heard that in Riverbend, everything is shared."; },
+  () => {
+    if (S.ivory || S.wild < 0.6 * S.wild0 || !st.n.farm) return;
+    const f = randomTiles(t => t.b === "farm", 1); f[0].b = null; dirty = true;
+    return "Elephants wandered through at night and trampled a farm. The village rebuilds together.";
+  },
+  () => {
+    if (!isDry()) return;
+    const burnt = randomTiles(t => mature(t), 2 + rand(3)); if (burnt.length < 2) return;
+    burnt.forEach(t => { t.t = "grass"; }); dirty = true;
+    return `A bush fire in the dry grass burned ${burnt.length} trees before the village put it out.`;
+  },
 ];
+const CHOICES = [
+  { ok: () => st.trees > 25, title: "Timber traders",
+    text: "Traders from the coast offer tools and cloth in return for timber from eight of our biggest trees.",
+    a: { label: "Keep the forest", sub: "The trees belong to our grandchildren too", fx: () => { S.boost += 6; return "The assembly refused the timber traders and kept the forest whole."; } },
+    b: { label: "Sell the timber", sub: "+100 materials, 8 trees felled", fx: () => { randomTiles(mature, 8).forEach(t => { t.t = "grass"; }); S.mat += 100; dirty = true; return "Eight great trees were felled and sold to the coast traders."; } } },
+  { ok: () => S.pop >= 30, title: "A private plot",
+    text: "One family asks to fence off the best riverside land for themselves alone. They promise to work it harder.",
+    a: { label: "Keep land in common", sub: "The land is for everyone", fx: () => { S.boost += 8; return "The assembly agreed: the land belongs to all, and its harvest is shared."; } },
+    b: { label: "Let them fence it", sub: "+40 food now, others resent it", fx: () => { S.food += 40; S.boost -= 14; return "A fence went up by the river. Some say it is the start of rich and poor in Riverbend."; } } },
+  { ok: () => S.food >= 80, title: "Neighbours in need",
+    text: "A village downriver lost its harvest. Their elders walk in and ask if we can spare food.",
+    a: { label: "Share 60 food", sub: "Some may stay and join us", fx: () => { S.food -= 60; S.boost += 10; const j = Math.max(0, Math.min(6, Math.floor(st.housing - S.pop))); S.pop += j; return "Riverbend shared its granary with the village downriver." + (j ? ` ${j} of them chose to stay.` : ""); } },
+    b: { label: "Keep our stores", sub: "We may need it ourselves", fx: () => { S.boost -= 6; return "The assembly turned the neighbours away. Not everyone agreed."; } } },
+  { ok: () => !S.ivory && S.wild > 40, title: "Ivory hunters",
+    text: "Strangers offer to pay very well if our young people help them hunt the elephants for their tusks.",
+    a: { label: "Protect the elephants", sub: "They were here before us", fx: () => { S.boost += 5; return "The assembly sent the ivory hunters away. The elephants still come to drink at the river."; } },
+    b: { label: "Help the hunters", sub: "+120 materials, herds suffer", fx: () => { S.mat += 120; S.wild *= 0.65; S.ivory = true; return "The elephants were killed for their tusks. They will not return to Riverbend."; } } },
+  { ok: () => S.mat >= 10, title: "A planting day",
+    text: "The elders propose that everyone stops work for a week to plant young fruit trees across the valley.",
+    a: { label: "Plant together", sub: "−10 materials, 8 saplings", fx: () => { S.mat -= 10; const sp = randomTiles((t, x, y) => t.t === "grass" && !t.b, 8); sp.forEach(t => plant(t, 0)); dirty = true; S.boost += 4; return `The whole village planted ${sp.length} mango, baobab, plantain and palm saplings for future generations.`; } },
+    b: { label: "Not this year", sub: "Keep working", fx: () => "The assembly put off the planting day." } },
+];
+function askChoice() {
+  const list = CHOICES.filter(c => c.ok()); if (!list.length) return;
+  const c = list[rand(list.length)];
+  prevSpeed = speed || 1; speed = 0;
+  $("chTitle").textContent = c.title; $("chText").textContent = c.text;
+  const btns = $("chBtns"); btns.innerHTML = "";
+  [c.a, c.b].forEach(o => {
+    const b = document.createElement("button");
+    b.innerHTML = `${o.label}<small></small>`; b.querySelector("small").textContent = o.sub;
+    b.onclick = () => { const msg = o.fx(); addLog(msg); banner(msg); $("choice").hidden = true; speed = prevSpeed; st = compute(); renderUI(); save(); };
+    btns.appendChild(b);
+  });
+  $("choice").hidden = false; renderUI(); btns.firstChild.focus();
+}
 
+/* ---------- monthly simulation ---------- */
 function tick() {
   st = compute();
+  const R = RULES[S.rule];
   S.food += st.foodProd - st.foodUse;
   S.hunger = S.food < 0; if (S.hunger) S.food = 0;
-  S.coins += st.income - st.upkeep;
+  S.spoiled = S.food > st.cap ? (S.food - st.cap) * 0.5 : 0; S.food -= S.spoiled;
+  S.mat = Math.max(0, S.mat + st.matProd - st.upkeep);
+  S.wild = Math.max(0, S.wild + 0.05 * S.wild * (1 - S.wild / st.K) - st.hunt);
+  if (S.wild < 3 && !S.extinct && S.wild0) { S.wild = 0; S.extinct = true; const m = "The last antelope are gone. The hunters return with nothing."; addLog(m); banner(m); }
+  if (R.fell) {
+    const felled = randomTiles(mature, Math.round(st.gatherers / 30 + Math.random() * 0.8));
+    felled.forEach(t => { t.t = "grass"; }); S.mat += felled.length * 15;
+  }
+  each((t, x, y) => {
+    if (t.t === "tree" && t.age < 12) t.age++;
+    else if (t.t === "grass" && !t.b && !isDry() && treesAround(x, y) >= 2 && Math.random() < 0.012 * (1.2 - R.fruit)) plant(t, 0);
+  });
   const target = st.target - (S.hunger ? 25 : 0);
   S.happy = clamp(S.happy + (target - S.happy) * 0.25, 0, 100);
   S.boost *= 0.75;
-  const births = S.pop < st.housing ? S.pop * 0.012 * (S.happy / 60) : 0;
+  const births = S.pop < st.housing ? S.pop * 0.014 * (S.happy / 60) : 0;
   const deaths = S.pop * 0.005 * (1 - 0.5 * st.cli) + (S.hunger ? S.pop * 0.05 : 0);
   const free = st.housing - S.pop;
   let mig = 0;
-  if (S.happy > 55 && free > 0) mig = Math.min(free, (1.5 + S.pop * 0.04) * (S.happy - 55) / 45 * (0.5 + Math.random()));
+  if (S.happy > 55 && free > 0) mig = Math.min(free, (2 + S.pop * 0.04) * (S.happy - 55) / 45 * (0.5 + Math.random()));
   else if (S.happy < 40) mig = -S.pop * 0.04 * (40 - S.happy) / 40;
   if (free < 0) mig += free * 0.2;
   S.pop = Math.max(0, S.pop + births - deaths + mig);
   if (S.drought > 0) S.drought--;
-  if (Math.random() < 0.09) { const msg = EVENTS[rand(EVENTS.length)](); if (msg) { addLog(msg); banner(msg); } }
+  st = compute();
+  if (Math.random() < 0.08) { const msg = EVENTS[rand(EVENTS.length)](); if (msg) { addLog(msg); banner(msg); } }
   S.month++;
-  if (S.month > 11) { S.month = 0; S.year++; addLog(`Year ${S.year} began with ${Math.round(S.pop)} people in Riverbend.`); }
-  S.hist.push(Math.round(S.pop)); if (S.hist.length > 1200) S.hist.shift();
+  if (S.month > 11) {
+    S.month = 0; S.year++;
+    if ((S.year - 1) % 20 === 0) {
+      const h = Math.round(compute().health * 100);
+      const m = `A generation has passed. The elders say the land is ${h}% as rich as the founders found it.` + (h >= 85 ? " Our grandchildren will thank us." : h >= 60 ? " We must take more care." : " We have taken too much.");
+      addLog(m); banner(m);
+    } else addLog(`Year ${S.year} began with ${Math.round(S.pop)} people in Riverbend.`);
+  }
+  st = compute();
+  S.hist.push([Math.round(S.pop), Math.round(st.health * 100)]); if (S.hist.length > 1200) S.hist.shift();
   S.peak = Math.max(S.peak, S.pop);
   const title = TITLES.find(([p]) => S.pop >= p)[1];
   if (title !== S.title) {
@@ -278,37 +391,44 @@ function tick() {
     addLog(msg); banner(msg);
   }
   if (S.pop < 1) return gameOver();
-  st = compute(); dirty = true; renderUI(); save();
+  dirty = true; renderUI(); save();
+  if (Math.random() < 0.045) askChoice();
 }
 
 function canBuild(k, x, y) {
   const t = tile(x, y); if (!t) return false;
-  if (k === "clear") return !!t.b || ((t.t === "tree" || t.t === "rock") && S.coins >= 5);
+  if (k === "clear") return !!t.b || t.t === "tree" || t.t === "rock";
+  if (k === "plant") return t.t === "grass" && !t.b && S.mat >= 3;
   const d = B[k];
-  return t.t === "grass" && !t.b && S.coins >= d.cost && (!d.needs || count(d.needs) > 0);
+  return t.t === "grass" && !t.b && S.mat >= d.cost && (!d.needs || count(d.needs) > 0);
 }
 function build(x, y) {
   const t = tile(x, y);
-  if (!tool) { $("info").textContent = t.b ? `${B[t.b].name}: ${B[t.b].desc}` : t.t === "water" ? "The river: farms beside it grow more, but floods can wash them away." : t.t === "grass" ? "Open grass, ready to build on." : `A ${t.t}. Clear it for 5 coins to build here.`; return; }
+  if (!tool) {
+    $("info").textContent = t.b ? `${B[t.b].name}: ${B[t.b].desc}` : t.t === "water" ? "The river: huts beside it have water, and farms on its banks grow more, but floods can wash them away." : t.t === "tree" ? (t.age < 12 ? `A young ${["mango", "baobab", "plantain", "oil palm"][t.k]} tree. It will bear fruit in ${12 - t.age} months.` : `A ${["mango", "baobab", "plantain", "oil palm"][t.k]} tree. It feeds the village and shelters the animals.`) : t.t === "rock" ? "Rocks. Clear them for 5 materials of stone." : "Open grass, ready to build on.";
+    return;
+  }
   if (!canBuild(tool, x, y)) {
     const d = B[tool];
-    $("info").textContent = tool === "clear" ? "Nothing to clear there." : t.t !== "grass" || t.b ? "You can only build on open grass. Clear trees and rocks first." : d.needs && !count(d.needs) ? `A ${d.name.toLowerCase()} needs a ${d.needs} first.` : `Not enough coins: a ${d.name.toLowerCase()} costs ${d.cost}.`;
+    $("info").textContent = tool === "clear" ? "Nothing to clear there." : t.t !== "grass" || t.b ? "You can only build on open grass." : tool === "plant" ? "Planting needs 3 materials." : d.needs && !count(d.needs) ? `A ${d.name.toLowerCase()} needs a ${d.needs} first.` : `Not enough materials: a ${d.name.toLowerCase()} needs ${d.cost}.`;
     return;
   }
   if (tool === "clear") {
     if (t.b) { floatText(x, y, `${B[t.b].name} removed`); t.b = null; }
-    else { S.coins -= 5; floatText(x, y, "−5"); t.t = "grass"; }
+    else if (t.t === "tree") { const g = t.age >= 12 ? 15 : 2; S.mat += g; floatText(x, y, `+${g}`); t.t = "grass"; }
+    else { S.mat += 5; floatText(x, y, "+5"); t.t = "grass"; }
+  } else if (tool === "plant") {
+    S.mat -= 3; plant(t, 0); floatText(x, y, "−3");
   } else {
-    S.coins -= B[tool].cost; t.b = tool; floatText(x, y, `−${B[tool].cost}`);
-    if (count(tool) === 1) addLog(`The village built its first ${B[tool].name.toLowerCase()}.`);
+    S.mat -= B[tool].cost; t.b = tool; floatText(x, y, `−${B[tool].cost}`);
+    if (count(tool) === 1 && tool !== "hut" && tool !== "farm" && tool !== "well") addLog(`The village built its first ${B[tool].name.toLowerCase()}.`);
   }
   dirty = true; st = compute(); renderUI(); save();
 }
 
 function floatText(x, y, text) { floats.push({ x: x * T + T / 2, y: y * T, text, life: 1.2 }); }
 let bannerTimer;
-function banner(msg) { const b = $("banner"); b.textContent = msg; b.classList.add("show"); clearTimeout(bannerTimer); bannerTimer = setTimeout(() => b.classList.remove("show"), 4200); }
-
+function banner(msg) { const b = $("banner"); b.textContent = msg; b.classList.add("show"); clearTimeout(bannerTimer); bannerTimer = setTimeout(() => b.classList.remove("show"), 5000); }
 function gameOver() {
   speed = 0; renderUI();
   $("overText").textContent = `The last families left in Year ${S.year}. At its peak, Riverbend was home to ${Math.round(S.peak)} people.`;
@@ -317,107 +437,179 @@ function gameOver() {
 }
 
 /* ---------- drawing ---------- */
-function shadow(c, x, y, w) { c.fillStyle = "rgba(0,0,0,.18)"; c.beginPath(); c.ellipse(x + 16, y + 28, w, 4, 0, 0, Math.PI * 2); c.fill(); }
+function shadow(c, x, y, w) { c.fillStyle = "rgba(0,0,0,.2)"; c.beginPath(); c.ellipse(x + 16, y + 28, w, 4, 0, 0, Math.PI * 2); c.fill(); }
 function rect(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); }
+function circ(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); }
+function cone(c, cx, top, half, base, col, hi) {
+  c.fillStyle = col; c.beginPath(); c.moveTo(cx - half, base); c.lineTo(cx, top); c.lineTo(cx + half, base); c.closePath(); c.fill();
+  c.fillStyle = hi; c.beginPath(); c.moveTo(cx, top); c.lineTo(cx + half, base); c.lineTo(cx + half * 0.45, base); c.closePath(); c.fill();
+  c.strokeStyle = "rgba(120,80,20,.5)"; c.lineWidth = 1; c.beginPath(); c.moveTo(cx - half + 2, base - 3); c.lineTo(cx + half - 2, base - 3); c.stroke();
+}
+function drawTree(c, t, px, py) {
+  const dry = isDry(), fruitTime = MANGO.includes(S.month);
+  if (t.age < 12) {
+    const s = 0.4 + t.age / 20;
+    rect(c, px + 15, py + 26 - 10 * s, 2, 10 * s, "#6b4422");
+    circ(c, px + 13, py + 24 - 10 * s, 3 * s + 1, "#5fb04a"); circ(c, px + 19, py + 23 - 10 * s, 3 * s + 1, "#4f9a3c");
+    return;
+  }
+  shadow(c, px, py, 10);
+  if (t.k === 0) { // mango
+    rect(c, px + 14, py + 18, 4, 9, "#5e3a1c");
+    circ(c, px + 16, py + 13, 11, dry ? "#3d6e2a" : "#256b2c"); circ(c, px + 12, py + 9, 5, dry ? "#56873a" : "#3d8a3a");
+    if (fruitTime || t.v > 0.6) [[10, 15], [19, 12], [15, 18], [21, 17]].forEach(([a, b]) => circ(c, px + a, py + b, 1.8, "#f0a020"));
+  } else if (t.k === 1) { // baobab
+    c.fillStyle = "#9a7a5c"; c.beginPath(); c.moveTo(px + 11, py + 27); c.lineTo(px + 12, py + 12); c.lineTo(px + 20, py + 12); c.lineTo(px + 21, py + 27); c.fill();
+    rect(c, px + 18, py + 13, 2, 13, "#b39575");
+    c.strokeStyle = "#7a5c40"; c.lineWidth = 2; c.beginPath(); c.moveTo(px + 13, py + 12); c.lineTo(px + 7, py + 7); c.moveTo(px + 19, py + 12); c.lineTo(px + 25, py + 6); c.moveTo(px + 16, py + 12); c.lineTo(px + 16, py + 5); c.stroke();
+    if (!dry) { circ(c, px + 7, py + 6, 4, "#4f8f35"); circ(c, px + 25, py + 5, 4, "#4f8f35"); circ(c, px + 16, py + 4, 4, "#5fa03f"); }
+  } else if (t.k === 2) { // plantain
+    rect(c, px + 15, py + 13, 3, 14, "#7a8a3a");
+    c.fillStyle = dry ? "#7fa040" : "#58b03c";
+    [[-1, -0.6], [1, -0.5], [-1, 0.2], [1, 0.3]].forEach(([s, a]) => { c.save(); c.translate(px + 16.5, py + 13); c.rotate(s * (0.9 + a)); c.beginPath(); c.ellipse(0, -7, 3.2, 8, 0, 0, Math.PI * 2); c.fill(); c.restore(); });
+    if (t.v > 0.4) circ(c, px + 18, py + 17, 2.2, "#c9c23a");
+  } else { // oil palm
+    rect(c, px + 15, py + 10, 3, 17, "#7a5a3a"); for (let i = 0; i < 4; i++) rect(c, px + 14, py + 12 + i * 4, 5, 1, "#5e4228");
+    c.strokeStyle = dry ? "#5f8a30" : "#2f8a2f"; c.lineWidth = 3; c.lineCap = "round";
+    [[-11, -2], [11, -2], [-8, 4], [8, 4], [-3, -9], [4, -9]].forEach(([dx, dy]) => { c.beginPath(); c.moveTo(px + 16.5, py + 10); c.quadraticCurveTo(px + 16.5 + dx * 0.5, py + 10 + dy - 4, px + 16.5 + dx, py + 10 + dy + 3); c.stroke(); });
+    c.lineCap = "butt"; circ(c, px + 16.5, py + 12, 2.2, "#c94a1f");
+  }
+}
 function drawTile(c, t, x, y) {
   const px = x * T, py = y * T, dry = isDry();
   if (t.t === "water") {
-    rect(c, px, py, T, T, "#3d8fc4");
+    rect(c, px, py, T, T, "#3489b8");
     c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 1.5; c.beginPath();
     c.moveTo(px + 5, py + 10 + t.v * 6); c.quadraticCurveTo(px + 10, py + 7 + t.v * 6, px + 15, py + 10 + t.v * 6);
     c.moveTo(px + 16, py + 22 - t.v * 4); c.quadraticCurveTo(px + 21, py + 19 - t.v * 4, px + 27, py + 22 - t.v * 4); c.stroke();
     return;
   }
-  const g = dry ? [176, 178, 92] : [122, 176, 74], s = (t.v - 0.5) * 14;
+  const g = dry ? [168, 160, 78] : [92, 156, 58], s = (t.v - 0.5) * 14;
   rect(c, px, py, T, T, `rgb(${g[0] + s},${g[1] + s},${g[2] + s / 2})`);
-  c.fillStyle = dry ? "rgba(120,110,40,.35)" : "rgba(40,90,30,.3)";
+  c.fillStyle = dry ? "rgba(120,95,30,.35)" : "rgba(30,80,20,.3)";
   c.fillRect(px + 6 + t.v * 14, py + 8, 2, 4); c.fillRect(px + 20 - t.v * 8, py + 22, 2, 4);
-  if (t.t === "tree") {
-    shadow(c, px, py, 9); rect(c, px + 14, py + 18, 4, 9, "#6b4422");
-    c.fillStyle = dry ? "#5b7a32" : "#2f7a3a"; c.beginPath(); c.arc(px + 16, py + 13, 10, 0, Math.PI * 2); c.fill();
-    c.fillStyle = dry ? "#7a9a44" : "#4f9a4a"; c.beginPath(); c.arc(px + 13, py + 10, 5, 0, Math.PI * 2); c.fill();
-  } else if (t.t === "rock") {
-    shadow(c, px, py, 9); c.fillStyle = "#8d8b82"; c.beginPath();
+  if (!dry && t.v > 0.82 && !t.b && t.t === "grass") { circ(c, px + 24, py + 9, 1.6, "#f4d03f"); circ(c, px + 9, py + 24, 1.6, "#e86a92"); }
+  if (t.t === "tree") drawTree(c, t, px, py);
+  else if (t.t === "rock") {
+    shadow(c, px, py, 9); c.fillStyle = "#8d8072"; c.beginPath();
     c.moveTo(px + 6, py + 26); c.lineTo(px + 10, py + 14); c.lineTo(px + 19, py + 11); c.lineTo(px + 27, py + 19); c.lineTo(px + 26, py + 26); c.fill();
-    c.fillStyle = "#b3b0a6"; c.beginPath(); c.moveTo(px + 10, py + 15); c.lineTo(px + 19, py + 12); c.lineTo(px + 17, py + 18); c.fill();
+    c.fillStyle = "#b3a796"; c.beginPath(); c.moveTo(px + 10, py + 15); c.lineTo(px + 19, py + 12); c.lineTo(px + 17, py + 18); c.fill();
   }
   if (t.b) drawBuilding(c, t.b, px, py, x, y);
 }
 function drawBuilding(c, b, px, py, x, y) {
   const dry = isDry();
-  if (b === "house") {
-    shadow(c, px, py, 12); rect(c, px + 6, py + 14, 20, 13, "#e6cfa2"); rect(c, px + 6, py + 24, 20, 3, "#cdb184");
-    c.fillStyle = "#c4522e"; c.beginPath(); c.moveTo(px + 3, py + 16); c.lineTo(px + 16, py + 4); c.lineTo(px + 29, py + 16); c.fill();
-    c.fillStyle = "#e0734d"; c.beginPath(); c.moveTo(px + 16, py + 4); c.lineTo(px + 29, py + 16); c.lineTo(px + 24, py + 16); c.fill();
-    rect(c, px + 14, py + 19, 5, 8, "#6b3b22"); rect(c, px + 8, py + 17, 4, 4, "#7fc6e8");
+  if (b === "hut") {
+    shadow(c, px, py, 12);
+    c.fillStyle = "#b5562b"; c.beginPath(); c.roundRect(px + 7, py + 15, 18, 13, [0, 0, 5, 5]); c.fill();
+    rect(c, px + 7, py + 24, 18, 2, "#93421f");
+    cone(c, px + 16, py + 2, 13, py + 17, "#d9a93a", "#ebc25a");
+    c.fillStyle = "#3b2214"; c.beginPath(); c.roundRect(px + 13, py + 19, 6, 9, [3, 3, 0, 0]); c.fill();
   } else if (b === "farm") {
-    rect(c, px + 2, py + 2, 28, 28, "#8a5a2e");
-    for (let i = 0; i < 5; i++) rect(c, px + 4, py + 5 + i * 5, 24, 3, dry ? "#d1b24a" : "#5fae3b");
-    c.strokeStyle = "#5e3a1c"; c.lineWidth = 2; c.strokeRect(px + 2, py + 2, 28, 28);
-    if (byWater(x, y)) { c.fillStyle = "#7fc6e8"; c.fillRect(px + 27, py + 4, 2, 24); }
+    rect(c, px + 2, py + 2, 28, 28, "#7a4526");
+    for (let i = 0; i < 4; i++) {
+      c.fillStyle = "#8f5430"; c.beginPath(); c.ellipse(px + 16, py + 7 + i * 6.5, 12, 2.4, 0, 0, Math.PI * 2); c.fill();
+      for (let j = 0; j < 5; j++) {
+        const sx = px + 6 + j * 5, sy = py + 6 + i * 6.5;
+        if (dry) { rect(c, sx, sy - 3, 1.5, 5, "#c9a040"); circ(c, sx + 0.7, sy - 3.5, 1.5, "#a8762a"); }
+        else { circ(c, sx, sy - 1, 2.2, "#4fa83a"); circ(c, sx + 1, sy - 2, 1.3, "#7cc95a"); }
+      }
+    }
+    c.strokeStyle = "#5e3a1c"; c.lineWidth = 2; c.setLineDash([3, 2]); c.strokeRect(px + 2, py + 2, 28, 28); c.setLineDash([]);
   } else if (b === "well") {
-    shadow(c, px, py, 10); c.fillStyle = "#9a978c"; c.beginPath(); c.arc(px + 16, py + 20, 8, 0, Math.PI * 2); c.fill();
-    c.fillStyle = "#2f6f9e"; c.beginPath(); c.arc(px + 16, py + 20, 5, 0, Math.PI * 2); c.fill();
-    rect(c, px + 7, py + 7, 2, 13, "#6b4422"); rect(c, px + 23, py + 7, 2, 13, "#6b4422"); rect(c, px + 5, py + 4, 22, 4, "#c4522e");
-  } else if (b === "market") {
-    shadow(c, px, py, 13); rect(c, px + 5, py + 17, 22, 10, "#a0673a");
-    for (let i = 0; i < 6; i++) rect(c, px + 4 + i * 4, py + 9, 4, 8, i % 2 ? "#f4f2ea" : "#e05a3a");
-    [["#e0a72e", 9], ["#5fae3b", 15], ["#d16b9a", 21]].forEach(([col, ox]) => { c.fillStyle = col; c.beginPath(); c.arc(px + ox, py + 19, 2.5, 0, Math.PI * 2); c.fill(); });
+    shadow(c, px, py, 10); circ(c, px + 16, py + 20, 8, "#9a8a76"); circ(c, px + 16, py + 20, 5, "#2f6f9e");
+    rect(c, px + 7, py + 7, 2, 13, "#6b4422"); rect(c, px + 23, py + 7, 2, 13, "#6b4422"); rect(c, px + 7, py + 7, 18, 2, "#6b4422");
+    rect(c, px + 15, py + 9, 1, 6, "#3b2214"); rect(c, px + 13, py + 14, 5, 4, "#b5562b");
+  } else if (b === "granary") {
+    shadow(c, px, py, 10);
+    [9, 15, 21].forEach(sx => rect(c, px + sx, py + 22, 2, 6, "#5e3a1c"));
+    c.fillStyle = "#a8683a"; c.beginPath(); c.ellipse(px + 16, py + 17, 9, 7, 0, 0, Math.PI * 2); c.fill();
+    rect(c, px + 8, py + 20, 16, 2, "#8a4f28");
+    cone(c, px + 16, py + 1, 11, py + 13, "#d9a93a", "#ebc25a");
+  } else if (b === "square") {
+    c.fillStyle = "#c98a54"; c.beginPath(); c.arc(px + 16, py + 18, 13, 0, Math.PI * 2); c.fill();
+    [[5, 18], [27, 18], [16, 29], [8, 26], [24, 26]].forEach(([a, b2]) => circ(c, px + a, py + b2, 2, "#8d8072"));
+    rect(c, px + 14, py + 10, 4, 12, "#6b4422");
+    c.fillStyle = "#2f7a2c"; c.beginPath(); c.ellipse(px + 16, py + 8, 14, 6, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#47963b"; c.beginPath(); c.ellipse(px + 12, py + 6, 7, 3, 0, 0, Math.PI * 2); c.fill();
   } else if (b === "school") {
-    shadow(c, px, py, 14); rect(c, px + 3, py + 13, 26, 15, "#efe8d8"); rect(c, px + 2, py + 8, 28, 6, "#3b6fb6");
-    rect(c, px + 14, py + 20, 5, 8, "#6b3b22"); rect(c, px + 6, py + 16, 5, 4, "#7fc6e8"); rect(c, px + 22, py + 16, 5, 4, "#7fc6e8");
-    rect(c, px + 27, py + 1, 1.5, 8, "#555"); rect(c, px + 28, py + 1, 4, 3, "#e0a72e");
+    shadow(c, px, py, 14); rect(c, px + 3, py + 13, 26, 15, "#c47a45"); rect(c, px + 3, py + 25, 26, 3, "#9c5a30");
+    c.fillStyle = "#a9b0b4"; c.beginPath(); c.moveTo(px + 1, py + 14); c.lineTo(px + 6, py + 6); c.lineTo(px + 26, py + 6); c.lineTo(px + 31, py + 14); c.fill();
+    for (let i = 0; i < 6; i++) rect(c, px + 6 + i * 4, py + 7, 1, 6, "#8a9196");
+    rect(c, px + 14, py + 19, 5, 9, "#3b2214"); rect(c, px + 6, py + 16, 5, 4, "#2d2d2d"); rect(c, px + 22, py + 16, 5, 4, "#2d2d2d");
   } else if (b === "clinic") {
-    shadow(c, px, py, 13); rect(c, px + 4, py + 11, 24, 17, "#f6f8f8"); rect(c, px + 3, py + 8, 26, 4, "#2a9d8f");
-    rect(c, px + 14, py + 14, 4, 10, "#2a9d8f"); rect(c, px + 11, py + 17, 10, 4, "#2a9d8f");
-  } else if (b === "workshop") {
-    shadow(c, px, py, 14); rect(c, px + 3, py + 13, 26, 15, "#8c8c84"); rect(c, px + 22, py + 3, 4, 10, "#6d4c3d");
-    c.fillStyle = "#5d5d57"; c.beginPath(); c.moveTo(px + 3, py + 13); c.lineTo(px + 9, py + 8); c.lineTo(px + 9, py + 13); c.lineTo(px + 15, py + 8); c.lineTo(px + 15, py + 13); c.lineTo(px + 21, py + 8); c.lineTo(px + 21, py + 13); c.fill();
-    rect(c, px + 7, py + 18, 18, 4, "#e0a72e");
-  } else if (b === "park") {
-    c.fillStyle = "#8fca5c"; c.beginPath(); c.roundRect(px + 2, py + 2, 28, 28, 6); c.fill();
-    ["#f4f2ea", "#e05a3a", "#e0a72e", "#d16b9a"].forEach((col, i) => { c.fillStyle = col; c.beginPath(); c.arc(px + 6 + i * 6, py + 26 - (i % 2) * 3, 1.8, 0, Math.PI * 2); c.fill(); });
-    rect(c, px + 19, py + 13, 3, 8, "#6b4422"); c.fillStyle = "#3f8c3c"; c.beginPath(); c.arc(px + 20.5, py + 11, 6, 0, Math.PI * 2); c.fill();
-    rect(c, px + 5, py + 13, 9, 2, "#8a5a2e"); rect(c, px + 6, py + 15, 1.5, 3, "#5e3a1c"); rect(c, px + 12, py + 15, 1.5, 3, "#5e3a1c");
+    shadow(c, px, py, 13); rect(c, px + 4, py + 11, 24, 17, "#f4f1ea"); rect(c, px + 3, py + 8, 26, 4, "#1e8a7a");
+    rect(c, px + 14, py + 14, 4, 10, "#1e8a7a"); rect(c, px + 11, py + 17, 10, 4, "#1e8a7a");
+  } else if (b === "craft") {
+    shadow(c, px, py, 14);
+    [4, 27].forEach(sx => rect(c, px + sx, py + 11, 2, 16, "#5e3a1c"));
+    c.fillStyle = "#d9a93a"; c.beginPath(); c.moveTo(px + 1, py + 13); c.lineTo(px + 16, py + 3); c.lineTo(px + 31, py + 13); c.fill();
+    c.fillStyle = "#ebc25a"; c.beginPath(); c.moveTo(px + 16, py + 3); c.lineTo(px + 31, py + 13); c.lineTo(px + 24, py + 13); c.fill();
+    circ(c, px + 10, py + 24, 3.5, "#b5562b"); circ(c, px + 17, py + 25, 2.8, "#93421f"); rect(c, px + 20, py + 16, 6, 9, "#e5762b");
+    for (let i = 0; i < 3; i++) rect(c, px + 20, py + 17 + i * 3, 6, 1, "#2f6db5");
   }
 }
 function renderStatic() { each((t, x, y) => drawTile(octx, t, x, y)); dirty = false; }
 
-function updateWalkers(dt) {
-  const spots = []; each((t, x, y) => { if (t.b) spots.push([x, y]); });
-  const want = spots.length ? Math.min(45, Math.floor(S.pop / 3) + 2) : 0;
-  while (walkers.length < want) { const [x, y] = spots[rand(spots.length)]; walkers.push({ x: x * T + 16, y: y * T + 26, tx: 0, ty: 0, wait: Math.random() * 2, c: CLOTHES[rand(CLOTHES.length)], s: SKIN[rand(SKIN.length)], sp: 14 + Math.random() * 10 }); }
-  walkers.length = Math.min(walkers.length, want);
-  walkers.forEach(w => {
-    if (w.wait > 0) { w.wait -= dt; if (w.wait <= 0) { const [x, y] = spots[rand(spots.length)]; w.tx = x * T + 8 + Math.random() * 16; w.ty = y * T + 24 + Math.random() * 6; } return; }
+function moveAll(list, dt, pick) {
+  list.forEach(w => {
+    if (w.wait > 0) { w.wait -= dt; if (w.wait <= 0) { const p = pick(); if (p) { w.tx = p[0] * T + 6 + Math.random() * 20; w.ty = p[1] * T + 20 + Math.random() * 8; } else w.wait = 1; } return; }
     const dx = w.tx - w.x, dy = w.ty - w.y, d = Math.hypot(dx, dy);
-    if (d < 1) { w.wait = 1 + Math.random() * 3; return; }
-    const step = Math.min(d, w.sp * dt); w.x += dx / d * step; w.y += dy / d * step;
+    if (d < 1) { w.wait = 1 + Math.random() * 4; return; }
+    const step = Math.min(d, w.sp * dt); w.x += dx / d * step; w.y += dy / d * step; w.dir = dx < 0 ? -1 : 1;
   });
+}
+function updateCreatures(dt) {
+  const spots = [], wildSpots = [];
+  each((t, x, y) => { if (t.b || mature(t)) spots.push([x, y]); if (t.t !== "water" && !t.b && treesAround(x, y) > 0 && !near(x, y, "hut", 1)) wildSpots.push([x, y]); });
+  const pickV = () => spots[rand(spots.length)], pickW = () => wildSpots[rand(wildSpots.length)];
+  const want = Math.min(45, Math.floor(S.pop / 3) + 2);
+  while (walkers.length < want && spots.length) { const [x, y] = pickV(); walkers.push({ x: x * T + 16, y: y * T + 26, tx: 0, ty: 0, wait: Math.random() * 2, c: CLOTHES[rand(CLOTHES.length)], s: SKIN[rand(SKIN.length)], sp: 14 + Math.random() * 10, dir: 1 }); }
+  walkers.length = Math.min(walkers.length, want);
+  const wantA = { antelope: Math.min(14, Math.round(S.wild / 12)), fowl: Math.min(8, Math.round(S.wild / 25)), elephant: !S.ivory && S.wild > 0.6 * S.wild0 && st.trees > 30 ? 2 : 0 };
+  Object.entries(wantA).forEach(([k, n]) => {
+    let have = beasts.filter(b => b.k === k).length;
+    while (have < n && wildSpots.length) { const [x, y] = pickW(); beasts.push({ k, x: x * T + 16, y: y * T + 24, tx: 0, ty: 0, wait: Math.random() * 3, sp: k === "elephant" ? 7 : k === "fowl" ? 9 : 16, dir: 1 }); have++; }
+    while (have > n) { beasts.splice(beasts.findIndex(b => b.k === k), 1); have--; }
+  });
+  moveAll(walkers, dt, pickV); moveAll(beasts, dt, pickW);
+}
+function drawBeast(b, time) {
+  const x = b.x, y = b.y, d = b.dir, step = b.wait > 0 ? 0 : Math.sin(time / 80 + b.sp) * 1.2;
+  ctx.fillStyle = "rgba(0,0,0,.2)"; ctx.beginPath(); ctx.ellipse(x, y + 1, b.k === "elephant" ? 9 : 5, 1.6, 0, 0, Math.PI * 2); ctx.fill();
+  if (b.k === "antelope") {
+    ctx.strokeStyle = "#6b4422"; ctx.lineWidth = 1.2; ctx.beginPath();
+    ctx.moveTo(x - 3, y - 4); ctx.lineTo(x - 3 + step * 0.5, y); ctx.moveTo(x + 3, y - 4); ctx.lineTo(x + 3 - step * 0.5, y); ctx.stroke();
+    ctx.fillStyle = "#c58a4a"; ctx.beginPath(); ctx.ellipse(x, y - 5.5, 5, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#f2e6d0"; ctx.fillRect(x - 3, y - 4.5, 6, 1.2);
+    circ(ctx, x + 5 * d, y - 8, 1.8, "#c58a4a");
+    ctx.strokeStyle = "#3b2214"; ctx.beginPath(); ctx.moveTo(x + 5 * d, y - 9.5); ctx.lineTo(x + 4 * d, y - 13); ctx.stroke();
+  } else if (b.k === "fowl") {
+    [[-3, 0], [2, -1], [0, 2]].forEach(([ox, oy]) => { circ(ctx, x + ox, y - 2 + oy, 2.2, "#4a4a52"); circ(ctx, x + ox + 0.6, y - 2.6 + oy, 0.5, "#fff"); circ(ctx, x + ox + 1.6 * d, y - 4 + oy, 0.9, "#3a7ac0"); });
+  } else {
+    ctx.fillStyle = "#7d7a78";
+    [-5, -1, 3, 6].forEach((ox, i) => ctx.fillRect(x + ox, y - 5 + (i % 2 ? step * 0.4 : -step * 0.4) * 0, 2.5, 5));
+    ctx.beginPath(); ctx.ellipse(x, y - 8, 9, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+    circ(ctx, x + 8 * d, y - 9, 4, "#8a8785");
+    ctx.fillStyle = "#6e6b69"; ctx.beginPath(); ctx.ellipse(x + 6 * d, y - 9, 2, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#8a8785"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 11 * d, y - 8); ctx.quadraticCurveTo(x + 13 * d, y - 3, x + 11 * d, y - 1); ctx.stroke();
+    ctx.strokeStyle = "#f4efe2"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + 10 * d, y - 7); ctx.lineTo(x + 12 * d, y - 6); ctx.stroke();
+  }
 }
 function drawFrame(time) {
   if (dirty) renderStatic();
   ctx.drawImage(off, 0, 0, COLS * T, ROWS * T);
-  each((t, x, y) => {
-    if (t.b !== "workshop" || !st.n?.workshop) return;
-    for (let i = 0; i < 3; i++) {
-      const p = ((time / 1600) + i / 3) % 1;
-      ctx.fillStyle = `rgba(230,230,225,${0.6 * (1 - p)})`;
-      ctx.beginPath(); ctx.arc(x * T + 24 + p * 6, y * T + 2 - p * 14, 2.5 + p * 4, 0, Math.PI * 2); ctx.fill();
-    }
-  });
-  walkers.forEach(w => {
+  const all = [...beasts.map(b => ({ y: b.y, f: () => drawBeast(b, time) })), ...walkers.map(w => ({ y: w.y, f: () => {
     const bob = w.wait > 0 ? 0 : Math.sin(time / 90 + w.sp) * 0.8;
     ctx.fillStyle = "rgba(0,0,0,.2)"; ctx.beginPath(); ctx.ellipse(w.x, w.y + 1, 3, 1.2, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = w.c; ctx.fillRect(w.x - 2, w.y - 6 + bob, 4, 6);
-    ctx.fillStyle = w.s; ctx.beginPath(); ctx.arc(w.x, w.y - 8 + bob, 2, 0, Math.PI * 2); ctx.fill();
-  });
+    ctx.fillStyle = w.c; ctx.beginPath(); ctx.moveTo(w.x - 2.5, w.y); ctx.lineTo(w.x - 1.8, w.y - 6 + bob); ctx.lineTo(w.x + 1.8, w.y - 6 + bob); ctx.lineTo(w.x + 2.5, w.y); ctx.fill();
+    circ(ctx, w.x, w.y - 8 + bob, 2, w.s);
+  } }))].sort((a, b) => a.y - b.y);
+  all.forEach(o => o.f());
+  if (isDry()) { ctx.fillStyle = "rgba(230,190,120,.10)"; ctx.fillRect(0, 0, COLS * T, ROWS * T); }
   if (hover && tool) {
     const [x, y] = hover, ok = canBuild(tool, x, y);
-    if (B[tool] && (tool === "well" || tool === "park")) {
-      const r = tool === "well" ? 3 : 2;
-      ctx.fillStyle = "rgba(127,198,232,.22)"; ctx.beginPath(); ctx.arc(x * T + 16, y * T + 16, (r + 0.5) * T, 0, Math.PI * 2); ctx.fill();
-    }
+    if (tool === "well") { ctx.fillStyle = "rgba(127,198,232,.22)"; ctx.beginPath(); ctx.arc(x * T + 16, y * T + 16, 3.5 * T, 0, Math.PI * 2); ctx.fill(); }
     ctx.lineWidth = 3; ctx.strokeStyle = ok ? "#ffffff" : "#e05a3a"; ctx.strokeRect(x * T + 1.5, y * T + 1.5, T - 3, T - 3);
   }
   floats.forEach(f => {
@@ -429,42 +621,50 @@ function drawFrame(time) {
 
 /* ---------- interface ---------- */
 function advice() {
-  if (S.hunger) return "People are going hungry. Build more farms, ideally beside the river.";
-  if (st.foodProd < st.foodUse && S.food < S.pop * 3) return "Food stores are shrinking. Build farms before they run out.";
-  if (st.water < 0.8) return "Some homes are far from a well. Build wells near them.";
-  if (st.unemp > 0.25) return "Many people have no work. Build farms, markets or workshops.";
-  if (S.pop >= st.housing - 1) return "Every home is full. Build houses so newcomers can settle.";
-  if (S.coins < 30) return "The treasury is nearly empty. Raise taxes or build a market.";
+  if (S.hunger) return "The granary is empty. Everyone shares what is left, but it is not enough. Build farms.";
+  if (st.foodProd < st.foodUse && S.food < S.pop * 3) return "The granary is emptying. Build farms or plant fruit trees.";
+  if (S.spoiled > 5) return "Food is spoiling because there is nowhere to store it. Build a granary.";
+  if (st.water < 0.8) return "Some huts are far from water. Build wells near them.";
+  if (S.pop >= st.housing - 1) return "Every hut is full. Build huts so families can grow and newcomers can settle.";
+  if (st.health < 0.7 && S.rule !== "need") return "The land is suffering. The assembly should take only what is needed.";
+  if (st.trees + st.saplings < S.trees0 * 0.75) return "The forest is shrinking. Plant fruit trees for future generations.";
+  if (S.wild < S.wild0 * 0.4 && !S.extinct) return "The herds are thinning. Hunt less so they can recover.";
+  if (S.mat < 15) return "Materials are short. Felling trees gives quick wood, but a craft hall lasts.";
   if (!st.n.school && S.pop > 35) return "Families are asking for a school.";
   if (!st.n.clinic && S.pop > 50) return "A clinic would save lives and protect against fever.";
+  if (!st.n.square && S.pop > 25) return "A meeting tree would give the assembly a place to gather.";
   if (st.sch < 0.8 && st.n.school && S.pop > 150) return "The school is full. Build another one.";
   if (st.cli < 0.8 && st.n.clinic && S.pop > 150) return "The clinic is overwhelmed. Build another one.";
-  if (S.happy < 55) return "People are restless. Parks, markets and lower taxes will help.";
-  return "Riverbend is thriving. Keep building to help it grow.";
+  if (S.happy < 55) return "People are restless. Meeting places, schools and a healthy land will help.";
+  return "Riverbend is thriving, and the land is being cared for. Keep building together.";
+}
+function meter(label, v, good) {
+  const c = v >= 60 ? "#3f8a35" : v >= 40 ? "#d9a93a" : "#b5562b";
+  return `<div class="stat meter"><span>${label}: ${Math.round(v)} of 100${good ? ` · ${good}` : ""}</span><div class="bar"><i style="width:${clamp(v, 0, 100)}%;background:${c}"></i></div></div>`;
 }
 function renderUI() {
   if (!st.n) st = compute();
-  const season = isDry() ? (S.drought > 0 ? "Drought" : "Dry season") : "Rainy season";
+  const season = isDry() ? (S.drought > 0 ? "Drought" : "Harmattan dry season") : MANGO.includes(S.month) ? "Mango season" : "Rainy season";
   $("when").textContent = `${S.title} · Year ${S.year}, ${MONTHS[S.month]} · ${season}`;
-  const net = st.foodProd - st.foodUse, money = st.income - st.upkeep;
+  const net = st.foodProd - st.foodUse, mnet = st.matProd - st.upkeep;
   const sign = v => (v >= 0 ? "+" : "−") + Math.abs(Math.round(v));
-  const h = Math.round(S.happy), hc = h >= 60 ? "#4f8f3a" : h >= 40 ? "#e0a72e" : "#c4522e";
   $("stats").innerHTML = [
     ["Population", Math.round(S.pop), `Peak ${Math.round(S.peak)}`],
-    ["Homes", `${Math.round(S.pop)}/${st.housing}`, `${st.houses} houses`],
-    ["Food", Math.floor(S.food), `${sign(net)} a month`],
-    ["Coins", Math.floor(S.coins), `${sign(money)} a month`],
-    ["Jobs", `${Math.round(st.employed)}/${Math.round(st.workers)}`, `${Math.round(st.unemp * 100)}% without work`],
-    ["Water", `${Math.round(st.water * 100)}%`, "homes near a well"],
+    ["Homes", `${Math.round(S.pop)}/${st.housing}`, `${st.houses} huts`],
+    ["Shared granary", Math.floor(S.food), `${sign(net)} a month · holds ${st.cap}`],
+    ["Materials", Math.floor(S.mat), `${sign(mnet)} a month`],
+    ["Fruit trees", st.trees, `${st.saplings} young trees growing`],
+    ["Wildlife", Math.round(S.wild), S.extinct ? "the herds are gone" : `hunting ${st.hunt.toFixed(1)} a month`],
   ].map(([l, v, s]) => `<div class="stat"><span>${l}</span><b>${v}</b><span>${s}</span></div>`).join("")
-    + `<div class="stat meter"><span>Happiness ${h} of 100</span><div class="bar"><i style="width:${h}%;background:${hc}"></i></div></div>`;
+    + meter("Wellbeing", S.happy) + meter("Land health", st.health * 100, "for future generations");
   $("advice").textContent = advice();
   $("tools").innerHTML = TOOLS.map((k, i) => {
-    const d = B[k], label = d ? d.name : "Clear", cost = d ? `${d.cost} coins` : "trees 5 coins";
-    const dis = d && (S.coins < d.cost || (d.needs && !st.n[d.needs]));
-    return `<button data-k="${k}" class="${tool === k ? "on" : ""}" ${dis ? "disabled" : ""} title="Key ${i + 1}">${label}<small>${cost}</small></button>`;
+    const d = B[k], label = d ? d.name : k === "plant" ? "Plant tree" : "Clear / fell", cost = d ? `${d.cost} materials` : k === "plant" ? "3 materials" : "tree gives 15";
+    const dis = d ? (S.mat < d.cost || (d.needs && !st.n[d.needs])) : k === "plant" && S.mat < 3;
+    return `<button data-k="${k}" class="${tool === k ? "on" : ""}" ${dis ? "disabled" : ""} title="Key ${(i + 1) % 10}">${label}<small>${cost}</small></button>`;
   }).join("");
-  document.querySelectorAll("#tax button").forEach(b => b.classList.toggle("on", b.dataset.t === S.tax));
+  document.querySelectorAll("#rule button").forEach(b => b.classList.toggle("on", b.dataset.r === S.rule));
+  $("ruleNote").textContent = RULES[S.rule].note;
   ["sp0", "sp1", "sp3"].forEach(id => $(id).classList.toggle("on", `sp${speed}` === id));
   $("log").innerHTML = S.log.map(e => `<li><time>${e.d}</time>${e.t}</li>`).join("");
   drawChart();
@@ -472,21 +672,21 @@ function renderUI() {
 function drawChart() {
   const s = $("chartSvg"), W = s.clientWidth, H = s.clientHeight;
   if (!W || !H) return;
-  const d = S.hist, max = Math.max(10, ...d), pad = { l: 34, r: 8, t: 10, b: 22 };
+  const d = S.hist.length ? S.hist : [[Math.round(S.pop), 100]];
+  const max = Math.max(20, ...d.map(p => p[0])), pad = { l: 34, r: 44, t: 10, b: 22 };
   const X = i => pad.l + (d.length > 1 ? i / (d.length - 1) : 0) * (W - pad.l - pad.r);
-  const Y = v => H - pad.b - v / max * (H - pad.t - pad.b);
-  const pts = d.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
-  const years = Math.floor((d.length - 1) / 12);
-  const ink = getComputedStyle(document.body).color;
+  const Y = (v, m) => H - pad.b - v / m * (H - pad.t - pad.b);
+  const line = (k, m) => d.map((p, i) => `${X(i).toFixed(1)},${Y(p[k], m).toFixed(1)}`).join(" ");
+  const years = Math.floor(d.length / 12), ink = getComputedStyle(document.body).color;
+  const lab = (x, y, t, a) => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="13" fill="${ink}" fill-opacity=".65">${t}</text>`;
   s.innerHTML = `
-    <line x1="${pad.l}" x2="${W - pad.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="${ink}" stroke-opacity=".25"/>
-    <line x1="${pad.l}" x2="${W - pad.r}" y1="${Y(max)}" y2="${Y(max)}" stroke="${ink}" stroke-opacity=".12"/>
-    <text x="${pad.l - 6}" y="${Y(max) + 4}" text-anchor="end" font-size="13" fill="${ink}" fill-opacity=".65">${max}</text>
-    <text x="${pad.l - 6}" y="${Y(0) + 4}" text-anchor="end" font-size="13" fill="${ink}" fill-opacity=".65">0</text>
-    <polygon points="${X(0)},${Y(0)} ${pts} ${X(d.length - 1)},${Y(0)}" fill="#3d8fc4" fill-opacity=".18"/>
-    <polyline points="${pts}" fill="none" stroke="#3d8fc4" stroke-width="2.5" stroke-linejoin="round"/>
-    <text x="${pad.l}" y="${H - 4}" font-size="13" fill="${ink}" fill-opacity=".65">Founding</text>
-    <text x="${W - pad.r}" y="${H - 4}" text-anchor="end" font-size="13" fill="${ink}" fill-opacity=".65">${years ? `${years} year${years > 1 ? "s" : ""} later` : "Now"}</text>`;
+    <line x1="${pad.l}" x2="${W - pad.r}" y1="${Y(0, 1)}" y2="${Y(0, 1)}" stroke="${ink}" stroke-opacity=".25"/>
+    <line x1="${pad.l}" x2="${W - pad.r}" y1="${Y(1, 1)}" y2="${Y(1, 1)}" stroke="${ink}" stroke-opacity=".12"/>
+    ${lab(pad.l - 6, Y(1, 1) + 4, max, "end")}${lab(pad.l - 6, Y(0, 1) + 4, 0, "end")}
+    ${lab(W - pad.r + 6, Y(1, 1) + 4, "100%", "start")}${lab(W - pad.r + 6, Y(0, 1) + 4, "0%", "start")}
+    <polyline points="${line(1, 100)}" fill="none" stroke="#3f8a35" stroke-width="2.5" stroke-linejoin="round"/>
+    <polyline points="${line(0, max)}" fill="none" stroke="#c9771f" stroke-width="2.5" stroke-linejoin="round"/>
+    ${lab(pad.l, H - 4, "Founding", "start")}${lab(W - pad.r, H - 4, years ? `${years} year${years > 1 ? "s" : ""} later` : "Now", "end")}`;
 }
 const chartRO = new ResizeObserver(drawChart); chartRO.observe($("chart"));
 
@@ -494,7 +694,7 @@ function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } cat
 function load() {
   try {
     const d = JSON.parse(localStorage.getItem(SAVE_KEY));
-    if (d && Array.isArray(d.tiles) && d.tiles.length === COLS * ROWS && d.pop >= 1) { S = d; return true; }
+    if (d && Array.isArray(d.tiles) && d.tiles.length === COLS * ROWS && d.pop >= 1 && d.wild0) { S = d; return true; }
   } catch (e) {}
   return false;
 }
@@ -507,32 +707,34 @@ function cellFrom(e) {
 canvas.addEventListener("pointermove", e => { hover = cellFrom(e); });
 canvas.addEventListener("pointerleave", () => { hover = null; });
 canvas.addEventListener("pointerdown", e => { const c = cellFrom(e); if (c) { hover = c; build(...c); } });
+const toolInfo = () => tool ? (B[tool] ? `${B[tool].name}: ${B[tool].desc}` : tool === "plant" ? "Plant a fruit tree: it bears fruit after a year and gives animals shelter." : "Clear: remove a building, break rocks for 5 materials, or fell a tree for 15. Felled trees no longer feed anyone.") : "Click any tile to learn about it.";
 $("tools").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || b.disabled) return;
-  tool = tool === b.dataset.k ? null : b.dataset.k;
-  $("info").textContent = tool ? (B[tool] ? `${B[tool].name}: ${B[tool].desc}` : "Clear: remove a building for free, or clear a tree or rock for 5 coins.") : "Click any tile to learn about it.";
-  renderUI();
+  tool = tool === b.dataset.k ? null : b.dataset.k; $("info").textContent = toolInfo(); renderUI();
 });
-$("tax").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { S.tax = b.dataset.t; st = compute(); renderUI(); save(); } });
-const setSpeed = v => { speed = v; renderUI(); };
+$("rule").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.dataset.r === S.rule) return;
+  S.rule = b.dataset.r; addLog(`The assembly agreed to take ${b.textContent.toLowerCase()} from the land.`); st = compute(); renderUI(); save();
+});
+const setSpeed = v => { if (!$("choice").hidden) return; speed = v; renderUI(); };
 $("sp0").onclick = () => setSpeed(0); $("sp1").onclick = () => setSpeed(1); $("sp3").onclick = () => setSpeed(3);
-function restart() { newGame(); $("over").hidden = true; tool = null; speed = 1; st = compute(); renderUI(); save(); banner("A new village by the river. Build homes, farms and wells to help it grow."); }
+function restart() { newGame(); $("over").hidden = true; $("choice").hidden = true; tool = null; speed = 1; st = compute(); renderUI(); save(); banner("Twelve settlers have come to a rich river valley. Help them build a village where everything is shared."); }
 $("again").onclick = restart;
 $("reset").onclick = () => {
   if (!resetArmed) { resetArmed = true; $("reset").textContent = "Click again to start over"; setTimeout(() => { resetArmed = false; $("reset").textContent = "Start a new village"; }, 3000); return; }
   resetArmed = false; $("reset").textContent = "Start a new village"; restart();
 };
 window.addEventListener("keydown", e => {
-  if (e.target.tagName === "INPUT") return;
+  if (!$("choice").hidden) return;
   if (e.key === " ") { e.preventDefault(); setSpeed(speed ? 0 : 1); }
   else if (e.key === "Escape") { tool = null; renderUI(); }
-  else if (/^[1-9]$/.test(e.key)) { tool = TOOLS[+e.key - 1]; renderUI(); }
+  else if (/^[0-9]$/.test(e.key)) { tool = TOOLS[(+e.key + 9) % 10]; $("info").textContent = toolInfo(); renderUI(); }
 });
 
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
-  if (speed && $("over").hidden) { acc += dt * 1000 * speed; while (acc >= MONTH_MS) { acc -= MONTH_MS; tick(); if (!$("over").hidden) break; } }
-  updateWalkers(dt * (speed || 0.3));
+  if (speed && $("over").hidden && $("choice").hidden) { acc += dt * 1000 * speed; while (acc >= MONTH_MS && speed) { acc -= MONTH_MS; tick(); } }
+  updateCreatures(dt * (speed || 0.3));
   floats.forEach(f => { f.life -= dt; f.y -= dt * 18; }); floats = floats.filter(f => f.life > 0);
   drawFrame(now);
   requestAnimationFrame(frame);
@@ -540,7 +742,7 @@ function frame(now) {
 
 if (!load()) newGame();
 st = compute(); renderUI();
-banner(S.hist.length > 1 ? `Welcome back to Riverbend, Year ${S.year}.` : "Ten settlers have arrived by the river. Help their village grow.");
+banner(S.hist.length ? `Welcome back to Riverbend, Year ${S.year}.` : "Twelve settlers have come to a rich river valley. Help them build a village where everything is shared.");
 requestAnimationFrame(frame);
 }
 </script>

@@ -130,7 +130,9 @@ I am a research and data analyst with 7+ years of experience in policy research,
 
 **Folder:** `riverbend/`
 
-A village-building simulation written in plain HTML, CSS and JavaScript. Ten settlers found a village by a river, and you guide it from a hamlet to a city over the years. Each month the model updates population (births, deaths, people moving in and out), food, water, jobs, money and happiness. Dry and rainy seasons change harvests, and random events such as droughts, floods, fevers and festivals test the community. A live chart tracks population over time.
+A village simulation set in an African river valley, written in plain HTML, CSS and JavaScript. Twelve settlers arrive in a lush land full of mango, baobab, plantain and oil palm trees, antelope, guinea fowl and elephants. There is enough for everyone, and the village agrees to share all things: food goes into a communal granary and is shared equally, and everyone's labour produces the materials for new huts, farms, wells, schools and clinics.
+
+Each month the model updates population (births, deaths, people moving in and out), food, materials, wildlife, the forest and wellbeing. The land renews itself: herds breed and new trees sprout near old ones. The village assembly decides how much to take from the land, and sometimes faces choices such as selling timber, fencing off private land or sharing with neighbours in need. A **land health** measure compares the forest and herds with how the founders found them, and every 20 years the elders judge what has been left for the next generation. A live chart tracks population against land health.
 
 **How to play:** download `riverbend/index.html` and open it in any browser. Pick a building from the bar under the map and click open grass. Use the buttons at the top to pause or speed up time.
 
